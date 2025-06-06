@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { DrawerComponent } from './drawer/drawer.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [DrawerComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
