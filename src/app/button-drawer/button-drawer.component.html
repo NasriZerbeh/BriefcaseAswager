@@ -1,0 +1,6 @@
+<a pRipple class="buttons-div p-ripple">
+    <i [class]="'pi pi-' + icon + ' mx-2'"></i>
+    <span class="font-medium">{{ content }}</span>
+    <p-badge *ngIf="badgeValue > 0" class="ml-auto" [value]="badgeValue" severity="danger" />
+    <i *ngIf="visibleMore" class="pi pi-chevron-down ml-auto mr-2" [style.transform]="'rotate(' + anguloMore + 'deg)'"></i>
+</a>

@@ -1,145 +1,45 @@
 <div class="card flex justify-center">
-    <p-drawer [(visible)]="visible" [closable]="false" [position]="posicion" styleClass="md:!w-full">
-        <ng-template #header>
+    <p-drawer [(visible)]="visible" [closable]="false" [position]="posicion"> <!--Drawer-->
+        <ng-template #header> <!--Logo mas nombre-->
             <div class="flex items-center gap-2" style="align-items: center; justify-items: center;">
                 <p-avatar image="https://primefaces.org/cdn/primeng/images/demo/avatar/amyelsner.png" shape="circle" />
                 <span class="font-bold">AswagerKgzK</span>
             </div>
         </ng-template>
-        <div class="overflow-y-auto">
-                <ul class="list-none p-1 m-0">
-                    <li>
-                        <div
-                            pRipple
-                            pStyleClass="@next"
-                            enterFromClass="hidden"
-                            enterActiveClass="animate-slidedown"
-                            leaveToClass="hidden"
-                            leaveActiveClass="animate-slideup"
-                            class="px-0 flex items-center text-surface-600 dark:text-surface-200 cursor-pointer p-ripple"
-                        >
-                            <span class="font-medium">FAVORITES</span>
-                            <i class="pi pi-chevron-down ml-auto"></i>
-                        </div>
-                        <ul class="list-none px-3 my-3 overflow-hidden">
-                            <li>
-                                <a pRipple class="flex items-center cursor-pointer py-2 rounded-border text-surface-700 dark:text-surface-100 hover:bg-surface-100 dark:hover:bg-surface-700 duration-150 transition-colors p-ripple">
-                                    <i class="pi pi-home mr-0"></i>
-                                    <span class="font-medium">Dashboard</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a pRipple class="flex items-center cursor-pointer py-2 rounded-border text-surface-700 dark:text-surface-100 hover:bg-surface-100 dark:hover:bg-surface-700 duration-150 transition-colors p-ripple">
-                                    <i class="pi pi-bookmark mr-0"></i>
-                                    <span class="font-medium">Bookmarks</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a 
-                                    pRipple 
-                                    (click)="toggleMenu('reports')" 
-                                    class="flex items-center cursor-pointer py-2 rounded-border text-surface-700 dark:text-surface-100 hover:bg-surface-100 dark:hover:bg-surface-700 duration-150 transition-colors p-ripple"
-                                >
-                                    <i class="pi pi-chart-line mr-2"></i>
-                                    <span class="font-medium">Reports</span>
-                                    <i class="pi pi-chevron-down ml-auto"></i>
-                                </a>
-                                <ul class="list-none py-0 pl-3 pr-0 m-0 transition-all hidden duration-400 ease-in-out">
-                                    <li>
-                                        <a pRipple (click)="toggleMenu('revenue')" class="flex items-center cursor-pointer py-2 rounded-border hover:bg-surface-100 dark:hover:bg-surface-700 duration-150 transition-colors">
-                                            <i class="pi pi-chart-line mr-2"></i>
-                                            <span class="font-medium">Revenue</span>
-                                            <i class="pi pi-chevron-down ml-auto"></i>
-                                        </a>
-                                        <ul class="list-none py-0 pl-3 pr-0 m-0 transition-all hidden duration-400 ease-in-out">
-                                            <li>
-                                                <a pRipple class="flex items-center cursor-pointer py-2 rounded-border hover:bg-surface-100 dark:hover:bg-surface-700 duration-150 transition-colors">
-                                                    <i class="pi pi-table mr-2"></i>
-                                                    <span class="font-medium">View</span>
-                                                </a>
-                                            </li>
-                                            <li>
-                                                <a pRipple class="flex items-center cursor-pointer py-2 rounded-border hover:bg-surface-100 dark:hover:bg-surface-700 duration-150 transition-colors">
-                                                    <i class="pi pi-search mr-2"></i>
-                                                    <span class="font-medium">Search</span>
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </li>
-                                    <li>
-                                        <a pRipple class="flex items-center cursor-pointer py-2 rounded-border hover:bg-surface-100 dark:hover:bg-surface-700 duration-150 transition-colors">
-                                            <i class="pi pi-chart-line mr-2"></i>
-                                            <span class="font-medium">Expenses</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                            </li>
-                            <li>
-                                <a pRipple class="flex items-center cursor-pointer py-2 rounded-border text-surface-700 dark:text-surface-100 hover:bg-surface-100 dark:hover:bg-surface-700 duration-150 transition-colors p-ripple">
-                                    <i class="pi pi-users mr-2"></i>
-                                    <span class="font-medium">Team</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a pRipple class="flex items-center cursor-pointer py-2 rounded-border text-surface-700 dark:text-surface-100 hover:bg-surface-100 dark:hover:bg-surface-700 duration-150 transition-colors p-ripple">
-                                    <i class="pi pi-comments mr-2"></i>
-                                    <span class="font-medium">Messages</span>
-                                    <p-badge class="ml-auto" value="3" severity="danger" />
-                                </a>
-                            </li>
-                            <li>
-                                <a pRipple class="flex items-center cursor-pointer py-2 rounded-border text-surface-700 dark:text-surface-100 hover:bg-surface-100 dark:hover:bg-surface-700 duration-150 transition-colors p-ripple">
-                                    <i class="pi pi-calendar mr-2"></i>
-                                    <span class="font-medium">Calendar</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a pRipple class="flex items-center cursor-pointer py-2 rounded-border text-surface-700 dark:text-surface-100 hover:bg-surface-100 dark:hover:bg-surface-700 duration-150 transition-colors p-ripple">
-                                    <i class="pi pi-cog mr-2"></i>
-                                    <span class="font-medium">Settings</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-                </ul>
-                <ul class="list-none p-1 m-0">
-                    <li>
-                        <div
-                            pRipple
-                            pStyleClass="@next"
-                            enterFromClass="hidden"
-                            enterActiveClass="animate-slidedown"
-                            leaveToClass="hidden"
-                            leaveActiveClass="animate-slideup"
-                            class="p-1 flex items-center justify-between text-surface-600 dark:text-surface-200 cursor-pointer p-ripple"
-                        >
-                            <span class="font-medium">APPLICATION</span>
-                            <i class="pi pi-chevron-down ml-auto"></i>
-                        </div>
-                        <ul class="list-none px-3 m-0 overflow-hidden">
-                            <li>
-                                <a pRipple class="flex items-center cursor-pointer py-2 rounded-border text-surface-700 dark:text-surface-100 hover:bg-surface-100 dark:hover:bg-surface-700 duration-150 transition-colors p-ripple">
-                                    <i class="pi pi-folder mr-2"></i>
-                                    <span class="font-medium">Projects</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a pRipple class="flex items-center cursor-pointer py-2 rounded-border text-surface-700 dark:text-surface-100 hover:bg-surface-100 dark:hover:bg-surface-700 duration-150 transition-colors p-ripple">
-                                    <i class="pi pi-chart-bar mr-2"></i>
-                                    <span class="font-medium">Performance</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a pRipple class="flex items-center cursor-pointer py-2 rounded-border text-surface-700 dark:text-surface-100 hover:bg-surface-100 dark:hover:bg-surface-700 duration-150 transition-colors p-ripple">
-                                    <i class="pi pi-cog mr-2"></i>
-                                    <span class="font-medium">Settings</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-                </ul>
-            </div>
-        <ng-template #footer>
+        <div class="overflow-y-auto"> <!--Items-->
+            <ul class="p-1 m-0">
+                <li class="mb-4"> <!--Favoritos-->
+                    <app-button-drawer (click)="OpenTags('Favorite')" [icon]="'star'" [content]="'FAVORITES'" [visibleMore]="true" [anguloMore]="anguloFavorite"></app-button-drawer>
+                    <ul *ngIf="visibleFavorite" class="list-none pl-2 my-3 overflow-hidden"> <!--Items favoritos-->
+                        <li><app-button-drawer [icon]="'home'" [content]="'Dashboard'"></app-button-drawer></li>
+                        <li><app-button-drawer [icon]="'bookmark'" [content]="'Bookmarks'"></app-button-drawer></li>
+                        <li><app-button-drawer (click)="OpenTags('Report')" [icon]="'chart-line'" [content]="'Reports'" [visibleMore]="true" [anguloMore]="anguloReport"></app-button-drawer><!--Despleglabe Reports-->
+                            <ul *ngIf="visibleReport" class="list-none py-0 pl-4 pr-0 m-0 transition-all duration-400 ease-in-out">
+                                <li><app-button-drawer (click)="OpenTags('Revenue')" [icon]="'chart-line'" [content]="'Revenue'" [visibleMore]="true" [anguloMore]="anguloRevenue"></app-button-drawer><!--Desplegrable Revenue-->
+                                    <ul *ngIf="visibleRevenue" class="list-none py-0 pl-4 pr-0 m-0 transition-all duration-400 ease-in-out">
+                                        <li><app-button-drawer [icon]="'table'" [content]="'View'"></app-button-drawer></li>
+                                        <li><app-button-drawer [icon]="'search'" [content]="'Search'"></app-button-drawer></li>
+                                    </ul>
+                                </li>
+                                <li><app-button-drawer [icon]="'chart-line'" [content]="'Expenses'"></app-button-drawer></li>
+                            </ul>
+                        </li>
+                        <li><app-button-drawer [icon]="'users'" [content]="'Team'"></app-button-drawer></li>
+                        <li><app-button-drawer [icon]="'comments'" [content]="'Messages'" [badgeValue]="3"></app-button-drawer></li>
+                        <li><app-button-drawer [icon]="'calendar'" [content]="'Calendar'"></app-button-drawer></li>
+                        <li><app-button-drawer [icon]="'cog'" [content]="'Settings'"></app-button-drawer></li>
+                    </ul>
+                </li>
+                <li class="mb-4"><app-button-drawer (click)="OpenTags('App')" [icon]="'mobile'" [content]="'APPLICATION'" [visibleMore]="true" [anguloMore]="anguloApp"></app-button-drawer>
+                    <ul *ngIf="visibleApp" class="list-none px-4 my-3 overflow-hidden">
+                        <li><app-button-drawer [icon]="'folder'" [content]="'Projects'"></app-button-drawer></li>
+                        <li><app-button-drawer [icon]="'chart-bar'" [content]="'Perfomance'"></app-button-drawer></li>
+                        <li><app-button-drawer [icon]="'cog'" [content]="'Settings'"></app-button-drawer></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+        <ng-template #footer> <!--Footer-->
             <div class="flex items-center gap-2">
                 <button pButton label="Account" icon="pi pi-user" class="w-full" outlined></button>
                 <button pButton label="Logout" icon="pi pi-sign-out" class="w-full" severity="danger" text></button>
