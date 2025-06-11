@@ -9,7 +9,7 @@ import { BadgeModule } from 'primeng/badge';
 import { NgIf } from '@angular/common';
 
 @Component({
-  selector: 'app-drawer', 
+  selector: 'app-drawer',
   standalone: true,
   imports: [DrawerModule, ButtonDrawerComponent, ButtonModule, AvatarModule, BadgeModule, NgIf],
   templateUrl: './drawer.component.html',
@@ -18,49 +18,53 @@ import { NgIf } from '@angular/common';
 export class DrawerComponent {
   @ViewChild('drawerRef') drawerRef!: Drawer;
 
-    closeCallback(e: Event): void {
-        this.drawerRef.close(e);
-    }
+  closeCallback(e: Event): void {
+    this.drawerRef.close(e);
+  }
 
-    OpenTags(tag: string): void
-    {
-      switch(tag)
-      {
-        case 'Favorite':
-          this.visibleFavorite = !this.visibleFavorite;
-          this.anguloFavorite = this.visibleFavorite ? '180' : '0';
-          break;
-        case 'App':
-          this.visibleApp = !this.visibleApp;
-          this.anguloApp = this.visibleApp ? '180' : '0';
-          break;
-        case 'Report':
-          this.visibleReport = !this.visibleReport;
-          this.anguloReport = this.visibleReport ? '180' : '0';
-          break;
-        case 'Revenue':
-          this.visibleRevenue = !this.visibleRevenue;
-          this.anguloRevenue = this.visibleRevenue ? '180' : '0';
-          break;
-      }
+  OpenTags(tag: string): void {
+    switch (tag) {
+      case 'Inicio':
+        this.visibleInicio = !this.visibleInicio;
+        this.anguloInicio = this.visibleInicio ? '180' : '0';
+        break;
+      case 'Pages':
+        this.visiblePages = !this.visiblePages;
+        this.anguloPages = this.visiblePages ? '180' : '0';
+        break;
+      case 'Auth':
+        this.visibleAuth = !this.visibleAuth;
+        this.anguloAuth = this.visibleAuth ? '180' : '0';
+        break;
+      case 'Utils':
+        this.visibleUtils = !this.visibleUtils;
+        this.anguloUtils = this.visibleUtils ? '180' : '0';
+        break;
+      case 'Support':
+        this.visibleSupport = !this.visibleSupport;
+        this.anguloSupport = this.visibleSupport ? '180' : '0';
+        break;
     }
+  }
 
-    constructor(private breakpointObserver: BreakpointObserver) {
-        this.breakpointObserver.observe([Breakpoints.Small, Breakpoints.XSmall])
-            .subscribe((result) => {
-                this.posicion = result.matches ? 'top' : 'left';
-                console.log('Posición:', this.posicion);
-            });
-    }
+  constructor(private breakpointObserver: BreakpointObserver) {
+    this.breakpointObserver.observe([Breakpoints.Small, Breakpoints.XSmall])
+      .subscribe((result) => {
+        this.posicion = result.matches ? 'top' : 'left';
+      });
+  }
 
-    visible: boolean = false;
-    posicion: string = 'left';
-    anguloFavorite: string = '0';
-    visibleFavorite: boolean = false;
-    anguloApp: string = '0';
-    visibleApp: boolean = false;
-    anguloReport: string = '0';
-    visibleReport: boolean = false;
-    anguloRevenue: string = '0';
-    visibleRevenue: boolean = false;
+  visibleDrawer: boolean = false;
+  posicion: string = 'left';
+
+  anguloInicio: string = '0';
+  visibleInicio: boolean = false;
+  anguloPages: string = '0';
+  visiblePages: boolean = false;
+  anguloAuth: string = '0';
+  visibleAuth: boolean = false;
+  anguloUtils: string = '0';
+  visibleUtils: boolean = false;
+  anguloSupport: string = '0';
+  visibleSupport: boolean = false;
 }

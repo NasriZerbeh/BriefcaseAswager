@@ -1,12 +1,14 @@
 import { Component } from '@angular/core';
-import { DrawerComponent } from './drawer/drawer.component';
+import { NavBarComponent } from './nav-bar/nav-bar.component';
+import { CardInfoComponent } from './card-info/card-info.component';
+import { CardChartComponent } from './card-chart/card-chart.component';
 
 @Component({
   selector: 'app-root',
-  imports: [DrawerComponent],
+  imports: [NavBarComponent, CardInfoComponent, CardChartComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
-export class AppComponent {
-  title = 'BriefcaseAswager';
+export class AppComponent{
+  
 }

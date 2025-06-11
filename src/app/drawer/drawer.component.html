@@ -1,50 +1,48 @@
 <div class="card flex justify-center">
-    <p-drawer [(visible)]="visible" [closable]="false" [position]="posicion"> <!--Drawer-->
-        <ng-template #header> <!--Logo mas nombre-->
+    <p-drawer [(visible)]="visibleDrawer" [closable]="false">
+        <ng-template #header>
             <div class="flex items-center gap-2" style="align-items: center; justify-items: center;">
-                <p-avatar image="https://primefaces.org/cdn/primeng/images/demo/avatar/amyelsner.png" shape="circle" />
-                <span class="font-bold">AswagerKgzK</span>
+                <p-avatar icon="pi pi-building" size="large" shape="circle" />
+                <span class="font-bold ml-2">AswagerKgzK</span>
             </div>
         </ng-template>
-        <div class="overflow-y-auto"> <!--Items-->
+        <div>
             <ul class="p-1 m-0">
-                <li class="mb-4"> <!--Favoritos-->
-                    <app-button-drawer (click)="OpenTags('Favorite')" [icon]="'star'" [content]="'FAVORITES'" [visibleMore]="true" [anguloMore]="anguloFavorite"></app-button-drawer>
-                    <ul *ngIf="visibleFavorite" class="list-none pl-2 my-3 overflow-hidden"> <!--Items favoritos-->
+                <li class="mb-2">
+                    <app-button-drawer (click)="OpenTags('Inicio')" [icon]="'sign-in'" [content]="'INICIO'" [anguloMore]="anguloInicio"></app-button-drawer>
+                    <ul *ngIf="visibleInicio" class="list-none pl-4 mt-2 overflow-hidden"> <!--Items favoritos-->
                         <li><app-button-drawer [icon]="'home'" [content]="'Dashboard'"></app-button-drawer></li>
-                        <li><app-button-drawer [icon]="'bookmark'" [content]="'Bookmarks'"></app-button-drawer></li>
-                        <li><app-button-drawer (click)="OpenTags('Report')" [icon]="'chart-line'" [content]="'Reports'" [visibleMore]="true" [anguloMore]="anguloReport"></app-button-drawer><!--Despleglabe Reports-->
-                            <ul *ngIf="visibleReport" class="list-none py-0 pl-4 pr-0 m-0 transition-all duration-400 ease-in-out">
-                                <li><app-button-drawer (click)="OpenTags('Revenue')" [icon]="'chart-line'" [content]="'Revenue'" [visibleMore]="true" [anguloMore]="anguloRevenue"></app-button-drawer><!--Desplegrable Revenue-->
-                                    <ul *ngIf="visibleRevenue" class="list-none py-0 pl-4 pr-0 m-0 transition-all duration-400 ease-in-out">
-                                        <li><app-button-drawer [icon]="'table'" [content]="'View'"></app-button-drawer></li>
-                                        <li><app-button-drawer [icon]="'search'" [content]="'Search'"></app-button-drawer></li>
-                                    </ul>
-                                </li>
-                                <li><app-button-drawer [icon]="'chart-line'" [content]="'Expenses'"></app-button-drawer></li>
-                            </ul>
-                        </li>
-                        <li><app-button-drawer [icon]="'users'" [content]="'Team'"></app-button-drawer></li>
-                        <li><app-button-drawer [icon]="'comments'" [content]="'Messages'" [badgeValue]="3"></app-button-drawer></li>
-                        <li><app-button-drawer [icon]="'calendar'" [content]="'Calendar'"></app-button-drawer></li>
-                        <li><app-button-drawer [icon]="'cog'" [content]="'Settings'"></app-button-drawer></li>
                     </ul>
                 </li>
-                <li class="mb-4"><app-button-drawer (click)="OpenTags('App')" [icon]="'mobile'" [content]="'APPLICATION'" [visibleMore]="true" [anguloMore]="anguloApp"></app-button-drawer>
-                    <ul *ngIf="visibleApp" class="list-none px-4 my-3 overflow-hidden">
-                        <li><app-button-drawer [icon]="'folder'" [content]="'Projects'"></app-button-drawer></li>
-                        <li><app-button-drawer [icon]="'chart-bar'" [content]="'Perfomance'"></app-button-drawer></li>
-                        <li><app-button-drawer [icon]="'cog'" [content]="'Settings'"></app-button-drawer></li>
+                <li class="mb-2">
+                    <app-button-drawer (click)="OpenTags('Pages')" [icon]="'file'" [content]="'PAGES'" [anguloMore]="anguloPages"></app-button-drawer>
+                    <ul *ngIf="visiblePages" class="list-none pl-4 mt-2 overflow-hidden">
+                        <li><app-button-drawer [icon]="'book'" [content]="'Sample Page'"></app-button-drawer></li>
+                        <li>
+                            <app-button-drawer (click)="OpenTags('Auth')" [icon]="'shield'" [content]="'Authentication'" [anguloMore]="anguloAuth"></app-button-drawer>
+                            <ul *ngIf="visibleAuth" class="list-none pl-4 mt-2 overflow-hidden">
+                                <li><app-button-drawer [icon]="'arrow-right'" [content]="'Login'"></app-button-drawer></li>
+                                <li><app-button-drawer [icon]="'arrow-right'" [content]="'Register'"></app-button-drawer></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+                <li class="mb-2">
+                    <app-button-drawer (click)="OpenTags('Utils')" [icon]="'wrench'" [content]="'UTILS'" [anguloMore]="anguloUtils"></app-button-drawer>
+                    <ul *ngIf="visibleUtils" class="list-none pl-4 mt-2 overflow-hidden"> <!--Items favoritos-->
+                        <li><app-button-drawer [icon]="'objects-column'" [content]="'Icons'"></app-button-drawer></li>
+                        <li><app-button-drawer [icon]="'arrow-right'" [content]="'Typography'"></app-button-drawer></li>
+                    </ul>
+                </li>
+                <li>
+                    <app-button-drawer (click)="OpenTags('Support')" [icon]="'info-circle'" [content]="'SUPPORT'" [anguloMore]="anguloSupport"></app-button-drawer>
+                    <ul *ngIf="visibleSupport" class="list-none pl-4 mt-2 overflow-hidden"> <!--Items favoritos-->
+                        <li><app-button-drawer [icon]="'ban'" [content]="'Disable Menu'" [disable]="true"></app-button-drawer></li>
+                        <li><app-button-drawer [icon]="'question-circle'" [content]="'Documentation'"></app-button-drawer></li>
                     </ul>
                 </li>
             </ul>
         </div>
-        <ng-template #footer> <!--Footer-->
-            <div class="flex items-center gap-2">
-                <button pButton label="Account" icon="pi pi-user" class="w-full" outlined></button>
-                <button pButton label="Logout" icon="pi pi-sign-out" class="w-full" severity="danger" text></button>
-            </div>
-        </ng-template>
     </p-drawer>
-    <button pButton (click)="visible = true" icon="pi pi-bars"></button>
+    <button pButton (click)="visibleDrawer = true" icon="pi pi-bars" [rounded]="true" [text]="true" severity="danger" ></button>
 </div>

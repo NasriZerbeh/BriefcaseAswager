@@ -1,1 +1,19 @@
-<app-drawer></app-drawer>
+<app-nav-bar></app-nav-bar>
+<div class="grid px-2 pt-3">
+    <div class="col-12 sm:col-12 md:col-6 xl:col-3">
+        <app-card-info [value]="'$30200'" [tittle]="'All earning'" [iconTittle]="'wallet'" [description]="'10% changes on profit'" [iconDescription]="'arrow-up-right'" [color]="'#F4A100'"></app-card-info>
+    </div>
+    <div class="col-12 sm:col-12 md:col-6 xl:col-3">
+        <app-card-info [value]="'145'" [tittle]="'Task'" [iconTittle]="'calendar'" [description]="'28% task performance'" [iconDescription]="'arrow-down-right'" [color]="'#FF413A'"></app-card-info>
+    </div>
+    <div class="col-12 sm:col-12 md:col-6 xl:col-3">
+        <app-card-info [value]="'290+'" [tittle]="'Page Views'" [iconTittle]="'file'" [description]="'10k daily views'" [iconDescription]="'arrow-up-right'" [color]="'#00AC69'"></app-card-info>
+    </div>
+    <div class="col-12 sm:col-12 md:col-6 xl:col-3">
+        <app-card-info [value]="'500'" [tittle]="'Downloads'" [iconTittle]="'thumbs-up-fill'" [description]="'1k download in App store'" [iconDescription]="'arrow-up-right'" [color]="'#3366FF'"></app-card-info>
+    </div>
+    <div class="col-12 sm:col-12 md:col-6 xl:col-4">
+        <app-card-chart [valueData]="[55, 35, 75, 25, 90, 50]" [labelData]="['','','','','','']" [valueRevenue]="'$4230'" [valueSales]="'321'" [percentage]="3"></app-card-chart>
+    </div>
+</div>
+
