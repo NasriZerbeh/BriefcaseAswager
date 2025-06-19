@@ -1,0 +1,16 @@
+p{
+    margin: 0;
+    padding: 0;
+}
+
+.start{
+    text-align: start;
+}
+.end{
+    text-align: end;
+}
+
+::ng-deep .rounded-table {
+  border-radius: 15px;
+  overflow: hidden;
+}

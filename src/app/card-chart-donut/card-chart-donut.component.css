@@ -1,0 +1,34 @@
+.p-divider
+{
+    margin: 0;
+}
+
+h1, h2, h3, h4, p
+{
+    margin: 0;
+    padding: 0;
+}
+
+.card
+{
+    background-color: var(--p-card-background);
+    border-top-left-radius: 15px;
+    border-top-right-radius: 15px;
+    height: 250px;
+    margin: 0;
+    border-bottom: solid 1px var(--p-divider-border-color);
+}
+
+ul{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+li
+{
+    text-align: center;
+}

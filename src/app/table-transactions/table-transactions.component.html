@@ -1,0 +1,45 @@
+<p-table [value]="products" responsiveLayout="scroll" scrollHeight="flex" styleClass="rounded-table">
+    <ng-template #caption>
+        <div class="flex items-center justify-between" style="align-items: center;">
+            <span class="text-xl font-bold ml-4">Transaction History</span>
+            <p-button class="ml-auto" icon="pi pi-refresh" rounded raised severity="danger" />
+        </div>
+    </ng-template>
+    <ng-template pTemplate="header">
+        <tr>
+            <th></th>
+            <th>
+                <p class="start">Payment Number</p>
+            </th>
+            <th>
+                <p class="start">Date & Time</p>
+            </th>
+            <th>
+                <p class="end">Amount</p>
+            </th>
+            <th>
+                <p style="text-align: center;">Status</p>
+            </th>
+        </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-product>
+        <tr>
+            <td>
+                <i [class]="getIcon(product.status)"
+                    [ngStyle]="{color: getColor(product.status), fontSize: '1.3rem'}"></i>
+            </td>
+            <td>
+                <p class="start">Payment from #{{ product.id }}</p>
+            </td>
+            <td>
+                <p class="start">{{ product.date.toLocaleString('es-VE') }}</p>
+            </td>
+            <td>
+                <p class="end">{{ product.amount | currency: 'USD' }}</p>
+            </td>
+            <td>
+                <p-tag class="flex ml-auto" [value]="product.status" [severity]="getSeverity(product.status)" />
+            </td>
+        </tr>
+    </ng-template>
+</p-table>

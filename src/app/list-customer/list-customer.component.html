@@ -1,0 +1,13 @@
+<div class="body">
+    <div class="tittle px-4 py-3">
+        <h2>New Customers</h2>
+        <i class="pi pi-ellipsis-h ml-auto"></i>
+    </div>
+    <p-divider layout="horizontal" class="!flex md:!hidden"></p-divider>
+    <ul class="p-2">
+        <li *ngFor="let item of data" class="py-2">
+            <app-customer [photo]="item.photo" [name]="item.name" [jobTittle]="item.jobTittle"
+                [iconList]="item.iconList"></app-customer>
+        </li>
+    </ul>
+</div>

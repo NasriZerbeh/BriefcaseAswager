@@ -2,7 +2,7 @@
 {
     position: relative;
     flex-wrap: wrap;
-    background-color: #18181B;
+    background-color: var(--p-card-background);
     border-radius: 15px;
 }
 .header

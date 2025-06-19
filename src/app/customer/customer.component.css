@@ -1,0 +1,20 @@
+* {
+    margin: 0;
+    padding: 0;
+}
+
+.all {
+    display: flex;
+    align-items: center;
+}
+
+ul {
+    display: flex;
+    list-style: none;
+}
+
+p {
+    font-weight: normal;
+    color: #A7A7A5;
+    font-size: 0.9rem;
+}

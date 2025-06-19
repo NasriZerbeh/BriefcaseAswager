@@ -1,0 +1,30 @@
+*{
+    margin: 0;
+    padding: 0;
+}
+
+.All
+{
+    display: flex;
+    flex-wrap: wrap;
+    background-color: var(--p-card-background);
+    border-radius: 15px;
+}
+
+ul{
+    list-style: none;
+}
+
+li
+{
+    display: flex;
+    border-bottom: solid 1px var(--p-divider-border-color);
+}
+
+.start{
+    text-align: start;
+}
+
+.end{
+    text-align: end;
+}
