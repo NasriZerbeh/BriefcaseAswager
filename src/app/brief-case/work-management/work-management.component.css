@@ -1,0 +1,42 @@
+@import url('https://fonts.googleapis.com/css2?family=Briem+Hand:wght@100..900&family=Dancing+Script:wght@400..700&family=Pixelify+Sans:wght@400..700&family=Sedan+SC&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+}
+
+h1, h2, p{
+    font-family: 'Pixelify Sans';
+}
+
+h1{
+    width: 100%;
+    font-size: xx-large;
+}
+
+.WorkManagement {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    text-align: center;
+    height: 400px;
+    background-image: url(../../../assets/Gamming.gif);
+    background-repeat: repeat-x;
+    background-size: auto 100%;
+    background-position: center;
+    border-radius: 15px;
+    z-index: 0;
+}
+
+.WorkManagement::before{
+    position: absolute;
+    content: '';
+    top: 0px;
+    right: 0px;
+    bottom: 0px;
+    left: 0px;
+    border-radius: 15px;
+    background-color: black;
+    opacity: 75%;
+    z-index: -1;
+}

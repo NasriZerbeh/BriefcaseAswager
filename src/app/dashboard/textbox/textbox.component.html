@@ -1,0 +1,5 @@
+<p-floatlabel class="my-2" variant="on">
+    <input pInputText [(ngModel)]="value" [id]="'in_' + label" (focus)="inputFocused = true" (blur)="inputFocused = false" (input)="onInputChange($event)" pSize="small" />
+    <i [class]="'pi pi-' + icon" style="font-size: 1rem" [class.active]="inputFocused"></i>
+    <label [for]="'in_' + label">{{label}}</label>
+</p-floatlabel>

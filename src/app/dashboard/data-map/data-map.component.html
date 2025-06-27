@@ -1,0 +1,42 @@
+<div class="All">
+    <div class="col-12">
+        <h2 class="ml-4 my-2">Users Geolocation</h2>
+        <p class="ml-5 mb-3">Map of the distribution of users arround the world</p>
+        <p-divider layout="horizontal"></p-divider>
+    </div>
+    <div class="col-12 xl:col-6 pt-2 px-3 Info">
+        <ul>
+            <li class="py-3">
+                <p class="col-6 pl-7 start">País</p>
+                <p class="col-3 end">Cantidad</p>
+                <p class="col-3 end">Porcentaje</p>
+            </li>
+            <li *ngFor="let item of data" class="py-3">
+                <div class="col-6 start flex">
+                    <i class="mx-5" [ngStyle]="{
+                        display: 'inline-block',
+                        width: '24px',
+                        height: '16px',
+                        backgroundImage: 'url(https://flagcdn.com/w40/' + item.iconCodPais.toLowerCase() + '.png)',
+                        backgroundSize: 'cover',
+                        borderRadius: '3px'
+                        }"></i>
+                    <span>{{ item.pais }}</span>
+                    <i class="ml-auto"
+                        [ngStyle]="{
+                        display: 'inline-block',
+                        width: '10px',
+                        height: '10px',
+                        borderRadius: '50%',
+                        backgroundColor: item.color
+                    }"></i>
+                </div>
+                <p class="col-3 end">{{ item.cantidad }}</p>
+                <p class="col-3 end">{{ ((item.cantidad / totalValue) * 100).toFixed(2) }} %</p>
+            </li>
+        </ul>
+    </div>
+    <div class="col-12 xl:col-6 px-2 my-2">
+        <app-user-map [data]="data"></app-user-map>
+    </div>
+</div>

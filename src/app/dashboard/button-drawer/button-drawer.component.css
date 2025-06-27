@@ -1,0 +1,29 @@
+.buttons-div {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 0.5rem 0;
+  border-radius: 6px;
+  color: #f3f4f6;
+  transition: background-color 150ms, color 150ms;
+}
+
+.buttons-div:hover {
+  background-color: #374151;
+}
+
+.buttons-div.p-ripple {
+  position: relative;
+  overflow: hidden;
+}
+
+.disable {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-radius: 6px;
+  transition: background-color 150ms, color 150ms;
+  pointer-events: none;
+  color: gray;
+  cursor: not-allowed;
+}

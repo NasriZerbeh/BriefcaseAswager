@@ -1,0 +1,60 @@
+@import url('https://fonts.googleapis.com/css2?family=Briem+Hand:wght@100..900&family=Dancing+Script:wght@400..700&family=Pixelify+Sans:wght@400..700&family=Sedan+SC&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+p {
+  font-family: 'Pixelify Sans';
+}
+
+h1 {
+  margin-bottom: 43px;
+  font-size: xx-large;
+}
+
+div {
+  display: flex;
+  align-items: center;
+}
+
+.Component {
+  flex-direction: column;
+  margin-top: -43px;
+  transition: transform 0.3s ease;
+}
+
+.Technologies {
+  position: relative;
+  width: 100%;
+  height: auto;
+  align-content: center;
+  text-align: center;
+  border-radius: 15px;
+  background-image: url(../../../assets/WaterFall.gif);
+  background-position: center;
+  background-size: cover;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Zigzag: desplazamiento lateral alternado */
+.Component:nth-child(odd) {
+  transform: translateX(-15vw);
+}
+
+.Component:nth-child(even) {
+  transform: translateX(15vw);
+}
+
+/* Responsivo: sin zigzag en pantallas pequeñas */
+@media (max-width: 600px) {
+  .Component {
+    transform: none;
+  }
+}

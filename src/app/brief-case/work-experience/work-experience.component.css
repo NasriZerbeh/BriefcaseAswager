@@ -1,0 +1,64 @@
+*{
+    margin: 0;
+    padding: 0;
+}
+
+h1, h2, h3, button, p{
+    font-family: 'Pixelify Sans';
+    font-weight: lighter;
+}
+
+h1{
+    position: absolute;
+    top: 0;
+    width: 100%;
+    font-weight: bold;
+    font-size: xx-large;
+}
+
+h2{
+    font-weight: bold;
+}
+
+.Work{
+    align-content: center;
+}
+
+.Projects{
+    position: absolute;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    color: #fff;
+    font-size: large;
+    bottom: 0;
+    right: 0;
+}
+
+.WorkExperience{
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    text-align: center;
+    min-height: 400px;
+    width: 100%;
+    background-image: url(../../../assets/Meter.gif);
+    background-size: auto 100%;
+    background-repeat: repeat-x;
+    background-position: left;
+    border-radius: 15px;
+    z-index: 0;
+}
+
+.WorkExperience::before{
+    position: absolute;
+    content: '';
+    top: 0px;
+    right: 0px;
+    bottom: 0px;
+    left: 0px;
+    border-radius: 15px;
+    background-color: black;
+    opacity: 70%;
+    z-index: -1;
+}

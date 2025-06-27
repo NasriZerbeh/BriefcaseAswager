@@ -1,0 +1,25 @@
+<p-card>
+    <ng-template #header>
+        <div class="card p-4">
+            <div style="display: flex; align-items: center;">
+                <p>Sales Per Day</p>
+                <i [class.pi-arrow-up-right]="percentage > 0" [class.pi-arrow-down-right]="percentage < 0"
+                    [class.pi-arrow-right]="percentage == 0" class="pi ml-auto"></i>
+                <p class="ml-2">{{percentage}} %</p>
+            </div>
+            <div class="mt-4">
+                <p-chart type="line" [data]="data" [options]="options" [height]="'150'" />
+            </div>
+        </div>
+    </ng-template>
+    <div class="content pb-1">
+        <div>
+            <h2>{{valueRevenue}}</h2>
+            <p>Total Revenue</p>
+        </div>
+        <div>
+            <h2>{{valueSales}}</h2>
+            <p>Today Sales</p>
+        </div>
+    </div>
+</p-card>
