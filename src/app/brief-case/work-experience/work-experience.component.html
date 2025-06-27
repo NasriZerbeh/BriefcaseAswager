@@ -1,0 +1,51 @@
+<section class="WorkExperience py-7">
+    <h1 class="mt-2">Work Experience</h1>
+    <div class="col-12 md:col-6 Work p-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 1024 1024" class="icon"
+            version="1.1">
+            <path
+                d="M687 479.8c-12.7-6.2-25.7-11.8-38.9-16.6 49.8-40.3 81.6-101.8 81.6-170.6 0-12.6-1.1-24.9-3.1-36.9h78.2v-73.1H700.2c-38-65.4-108.9-109.4-189.8-109.4-121 0-219.4 98.4-219.4 219.4 0 68.9 31.9 130.5 81.7 170.7-154.2 56.4-264.6 204.5-264.6 378h73.1c0-181.5 147.7-329.1 329.1-329.1 50.7 0 99.3 11.2 144.5 33.3l32.2-65.7z m-80.3-297.2H414c25.8-22.6 59.5-36.3 96.3-36.3 36.9 0 70.6 13.7 96.4 36.3z m-237.9 73.1H652c3.1 11.8 4.7 24.1 4.7 36.9 0 80.7-65.6 146.3-146.3 146.3s-146.3-65.6-146.3-146.3c0-12.8 1.6-25.1 4.7-36.9zM731.5 548.7c-101 0-182.9 81.9-182.9 182.9s81.9 182.9 182.9 182.9 182.9-81.9 182.9-182.9c-0.1-101-81.9-182.9-182.9-182.9z m0 292.6c-60.5 0-109.7-49.2-109.7-109.7S671 621.9 731.5 621.9s109.7 49.2 109.7 109.7S792 841.3 731.5 841.3z"
+                fill="#fff" />
+            <path d="M758.9 655.7H704V743l69.4 68.8 38.6-39-53.1-52.7z" fill="#fff" />
+        </svg>
+        <h2>
+            Support Customer
+        </h2>
+        <h3>
+            From {{ DateStartSupportCustomer | date:'yyyy/MM' }} to {{ DateEndSupportCustomer | date:'yyyy/MM' }}
+        </h3>
+        <h3>
+            <ng-container *ngIf="TimeInSupportCustomer.years > 0">
+                {{ TimeInSupportCustomer.years }} {{ TimeInSupportCustomer.years === 1 ? 'Year' : 'Years' }}
+            </ng-container>
+            <ng-container *ngIf="TimeInSupportCustomer.months > 0">
+                {{ TimeInSupportCustomer.years > 0 ? ' and ' : '' }}
+                {{ TimeInSupportCustomer.months }} {{ TimeInSupportCustomer.months === 1 ? 'Month' : 'Months' }}
+            </ng-container>
+        </h3>
+    </div>
+    <div class="col-12 md:col-6 Work p-2">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" fill="#fff" version="1.1"
+            id="Layer_1" width="64" height="64" viewBox="0 0 256 249" enable-background="new 0 0 256 249"
+            xml:space="preserve">
+            <path
+                d="M47.522,170.287l11.172,76.681h138.612l11.172-76.681H47.522z M128,215.249c-5.748,0-10.407-3.063-10.407-6.84  s4.659-6.84,10.407-6.84c5.748,0,10.407,3.062,10.407,6.84S133.748,215.249,128,215.249z M233.315,233.054h-26.028l10.292-70.639  H38.421l10.292,70.639H22.685c-14.848,0-24.85-15.195-18.978-28.834l36.809-85.489c7.149-16.605,23.493-27.362,41.571-27.362h14.486  l22.885,34.061l4.665-22.254l-7.809-11.807h23.491l-7.81,11.807l4.655,22.098l22.78-33.905h14.486  c18.078,0,34.422,10.757,41.571,27.362l36.808,85.489C258.165,217.858,248.164,233.054,233.315,233.054z M128,2.033  c22.496,0,40.733,18.237,40.733,40.733S150.496,83.498,128,83.498S87.267,65.261,87.267,42.765S105.504,2.033,128,2.033z" />
+        </svg>
+        <h2>
+            Programmer
+        </h2>
+        <h3>
+            From {{ DateStartProgrammer | date:'yyyy/MM' }} to the present
+        </h3>
+        <h3>
+            <ng-container *ngIf="TimeInProgrammer.years > 0">
+                {{ TimeInProgrammer.years }} {{ TimeInProgrammer.years === 1 ? 'Year' : 'Years' }}
+            </ng-container>
+            <ng-container *ngIf="TimeInSupportCustomer.months > 0">
+                {{ TimeInProgrammer.years > 0 ? ' and ' : '' }}
+                {{ TimeInProgrammer.months }} {{ TimeInProgrammer.months === 1 ? 'Month' : 'Months' }}
+            </ng-container>
+        </h3>
+    </div>
+    <button pButton class="Projects mb-3 mr-3 py-2 px-3" type="button" [rounded]="true" [text]="true" [outlined]="true" severity="secondary" (click)="RunDashboard()">Projects ></button>
+</section>

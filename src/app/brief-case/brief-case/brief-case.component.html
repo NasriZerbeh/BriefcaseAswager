@@ -1,0 +1,8 @@
+<div class="carousel-header p-3">
+    <div class="carousel-body" (swipeleft)="next()" (swiperight)="prev()">
+        <ng-container *ngComponentOutlet="currentComponent"></ng-container>
+    </div>
+    
+    <button *ngIf="index != 0" pButton class="ml-4" type="button" icon="pi pi-angle-left" (click)="prev()" style="left: 0px;" [rounded]="true" severity="secondary"></button>
+    <button *ngIf="index != components.length - 1" pButton class="mr-4" type="button" icon="pi pi-angle-right" (click)="next()" style="right: 0px;" [rounded]="true" severity="secondary"></button>
+</div>

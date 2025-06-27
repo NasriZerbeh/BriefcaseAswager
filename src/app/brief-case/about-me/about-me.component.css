@@ -1,0 +1,58 @@
+@import url('https://fonts.googleapis.com/css2?family=Briem+Hand:wght@100..900&family=Dancing+Script:wght@400..700&family=Pixelify+Sans:wght@400..700&family=Sedan+SC&display=swap');
+
+*{
+    font-family: 'Pixelify Sans';
+    margin: 0;
+    padding: 0;
+}
+
+.About_me {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    border-radius: 15px;
+    min-height: 400px;
+    background: linear-gradient(60deg, rgb(34, 57, 73) 25%, rgb(14, 13, 27) 35%, transparent 45%);
+}
+
+.Profile {
+    position: relative;
+    width: 200px;
+    height: 250px;
+    background-image: url(../../../assets/Gojo-satoru.jfif);
+    background-size: cover;
+    background-position: center;
+    border-radius: 15px;
+    box-shadow: 10px 10px rgb(219, 219, 219);
+    border: solid 2px rgb(219, 219, 219);
+    z-index: 0;
+}
+
+.Profile::before {
+    position: absolute;
+    content: '';
+    top: 0px;
+    right: 0px;
+    bottom: 0px;
+    left: 0px;
+    background-color: black;
+    opacity: 20%;
+    z-index: -1;
+}
+
+.Description {
+    position: relative;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    align-content: center;
+}
+
+h1 {
+    font-size: xx-large;
+}
+
+p {
+    font-size: large;
+}

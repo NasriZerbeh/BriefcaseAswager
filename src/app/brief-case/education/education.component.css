@@ -1,0 +1,109 @@
+@import url('https://fonts.googleapis.com/css2?family=Briem+Hand:wght@100..900&family=Dancing+Script:wght@400..700&family=Pixelify+Sans:wght@400..700&family=Sedan+SC&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+}
+
+h1, h2, p{
+    font-family: 'Pixelify Sans';
+}
+
+i{
+    margin-top: -1.8rem;
+    margin-bottom: 0.8rem;
+    font-size: 1.8rem;
+}
+
+.Education {
+    position: relative;
+    display: flex;
+    min-height: 400px;
+    height: auto;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+    background-image: url(../../../assets/Tokyo.gif);
+    background-size: contain;
+    background-position: center;
+}
+
+.Education::before{
+    position: absolute;
+    content: '';
+    top: 0px;
+    right: 0px;
+    bottom: 0px;
+    left: 0px;
+    border-radius: 15px;
+    background-color: black;
+    opacity: 30%;
+}
+
+ul {
+    padding: 0;
+    margin: 0;
+    gap: 20px;
+    position: relative;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: center;
+    mask-image: linear-gradient(75deg, transparent 5%, transparent 10%, black 12%, black 88%, transparent 90%, transparent 100%);
+}
+
+li {
+    width: 250px;
+    height: 250px;
+    background-color: #121212;
+    border-radius: 50%;
+}
+
+@media (min-width: 982px) {
+
+    ul li:nth-child(odd) {
+        transform: translateY(-20px);
+    }
+
+    ul li:nth-child(even) {
+        margin-bottom: 20px;
+        transform: translateY(20px);
+    }
+}
+
+@media (max-width: 711px) {
+
+    ul li:nth-child(odd) {
+        transform: translateX(-20px);
+    }
+
+    ul li:nth-child(even) {
+        transform: translateX(20px);
+    }
+}
+
+div {
+    width: 100%;
+    height: 100%;
+    border: solid 5px rgb(105, 157, 150);
+    border-radius: 50%;
+    text-align: center;
+    align-content: center;
+    transition: 500ms;
+}
+
+div:hover {
+    background-color: rgba(35, 50, 50, 0.5);
+    box-shadow: 5px 5px rgb(69, 104, 99);
+}
+
+h1 {
+    font-size: xx-large;
+    font-weight: bold;
+}
+
+h2 {
+    font-size: large;
+    font-weight: lighter;
+}

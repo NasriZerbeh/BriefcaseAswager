@@ -1,0 +1,68 @@
+* {
+    margin: 0;
+    padding: 0;
+}
+
+h1,
+h2,
+h3 {
+    font-family: 'Pixelify Sans';
+    font-weight: lighter;
+}
+
+h1,
+h2 {
+    font-weight: bold;
+}
+
+h1 {
+    font-size: 28px;
+}
+
+h3
+{
+    color: #d6d6d6;
+}
+
+.Contacts {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    text-align: center;
+    align-content: center;
+    min-height: 400px;
+    background-image: url(../../../assets/DarkCity.gif);
+    background-size: auto 100%;
+    background-repeat: repeat-x;
+    border-radius: 15px;
+    z-index: 0;
+}
+
+.Contacts::before {
+    position: absolute;
+    content: '';
+    top: 0px;
+    right: 0px;
+    bottom: 0px;
+    left: 0px;
+    border-radius: 15px;
+    background-color: black;
+    opacity: 30%;
+    z-index: -1;
+}
+
+div {
+    position: relative;
+    align-items: center;
+}
+
+a {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    width: fit-content;
+    color: #fff;
+    text-decoration: none;
+    left: calc(var(--i) * 50%);
+    transform: translateX(calc(var(--i) * -50%));
+}
