@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
 
 @Component({
@@ -7,9 +7,7 @@ import { RouterModule } from '@angular/router';
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
-export class AppComponent implements OnInit {
+
+export class AppComponent {
   title: string = 'BriefCase';
-  ngOnInit(): void {
-    document.body.classList.add('dark-theme');
-  }
 }

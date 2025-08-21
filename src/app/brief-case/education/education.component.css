@@ -56,7 +56,7 @@ ul {
 li {
     width: 250px;
     height: 250px;
-    background-color: #121212;
+    background-color: var(--p-button-secondary-background);
     border-radius: 50%;
 }
 
@@ -94,7 +94,7 @@ div {
 }
 
 div:hover {
-    background-color: rgba(35, 50, 50, 0.5);
+    background-color: rgba(35, 50, 50, 0.25);
     box-shadow: 5px 5px rgb(69, 104, 99);
 }
 
