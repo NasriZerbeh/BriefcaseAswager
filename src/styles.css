@@ -2,10 +2,12 @@
 @import "primeflex/primeflex.css";
 @import "primeicons/primeicons.css";
 *{
-    font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
-}
-
-* {
+  font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
   margin: 0;
   padding: 0;
+}
+
+body {
+  color: #121212;
+  background-color: #e0e0e0;
 }
