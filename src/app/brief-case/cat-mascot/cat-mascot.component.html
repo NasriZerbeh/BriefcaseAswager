@@ -7,6 +7,7 @@
   [style.top.px]="mascotY"
   (pointerdown)="onMascotPointerDown($event)"
 >
+  <div class="meow" *ngIf="meowText" [style.left.px]="meowOffsetX" [style.bottom.px]="meowOffsetY">{{ meowText }}</div>
   <div class="sprite" aria-hidden="true">
     <ng-container *ngFor="let row of spriteRows">
       <span

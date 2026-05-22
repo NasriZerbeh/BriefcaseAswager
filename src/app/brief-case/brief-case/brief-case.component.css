@@ -21,39 +21,60 @@
 
 .carousel-topbar {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    padding: 0.72rem 1.25rem;
+    padding: 0.34rem 0.58rem;
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);
     backdrop-filter: blur(8px);
+    font-family: 'Pixelify Sans', sans-serif !important;
 }
 
 .section-tag {
-    color: rgba(255, 255, 255, 0.8);
-    font-size: 0.84rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    justify-self: center;
+    font-family: 'Pixelify Sans', sans-serif;
 }
 
-.carousel-topbar h2 {
-    margin: 0;
-    text-align: center;
-    color: #fff;
-    font-family: 'Pixelify Sans', sans-serif;
-    font-size: clamp(1.06rem, 1.8vw, 1.5rem);
+:host ::ng-deep .section-tag.p-tag {
+    font-family: 'Pixelify Sans', sans-serif !important;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    padding: 0.08rem 0.42rem;
+}
+
+:host ::ng-deep .section-tag.p-tag .p-tag-value {
+    font-family: 'Pixelify Sans', sans-serif !important;
+    letter-spacing: 0.06em;
+}
+
+:host ::ng-deep .carousel-topbar .p-tag,
+:host ::ng-deep .carousel-topbar .p-tag * {
+    font-family: 'Pixelify Sans', sans-serif !important;
 }
 
 .progress-dots {
     display: inline-flex;
-    gap: 0.5rem;
+    align-items: center;
+    gap: 0.3rem;
+    justify-self: end;
 }
 
-.dot-btn {
-    width: 0.88rem;
-    height: 0.88rem;
-    min-width: 0.88rem;
+.topbar-side {
+    min-height: 1px;
+}
+
+.progress-dots .dot-btn.p-button {
+    width: 0.78rem;
+    height: 0.78rem;
+    min-width: 0.78rem;
+    padding: 0;
+    line-height: 1;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.55);
     background-color: rgba(255, 255, 255, 0.22);
@@ -61,19 +82,26 @@
     transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.dot-btn:hover {
+.progress-dots .dot-btn.p-button:hover {
     background-color: rgba(255, 255, 255, 0.35);
     transform: translateY(-1px);
 }
 
-.dot-btn.active {
+.progress-dots .dot-btn.p-button.active {
     background-color: #52e8ff;
     box-shadow: 0 0 0 3px rgba(82, 232, 255, 0.24);
     transform: scale(1.1);
 }
 
+.progress-dots .dot-btn.p-button .p-button-label,
+.progress-dots .dot-btn.p-button .p-button-icon {
+    display: none;
+}
+
 .carousel-body {
     flex: 1;
+    position: relative;
+    touch-action: pan-y;
     border-radius: 18px;
     background-color: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.12);
@@ -84,9 +112,23 @@
     overflow: hidden;
 }
 
-.carousel-body > * {
+.carousel-body > :not(.nav-btn) {
     display: block;
     height: 100%;
+}
+
+.section-stage {
+    height: 100%;
+    animation: sectionAmbient 7.8s ease-in-out infinite;
+    transform-origin: center center;
+}
+
+.section-stage.is-out {
+    animation: sectionOut 260ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.section-stage.is-in {
+    animation: sectionIn 360ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
 }
 
 .carousel-body:hover {
@@ -97,20 +139,44 @@
 .nav-btn {
     position: absolute;
     font-size: 1.08rem;
-    backdrop-filter: blur(10px);
+    backdrop-filter: none;
     width: 2.45rem;
     height: 2.45rem;
     min-width: 2.45rem;
     border-radius: 999px;
-    opacity: 0.92;
+    opacity: 1;
+    background: transparent !important;
+    border: 1px solid rgba(255, 255, 255, 0.56) !important;
+}
+
+.carousel-body .nav-btn.p-button {
+    width: 2.45rem;
+    height: 2.45rem;
+    min-width: 2.45rem;
+    max-width: 2.45rem;
+    min-height: 2.45rem;
+    max-height: 2.45rem;
+    border-radius: 999px !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.carousel-body .nav-btn.p-button .pi {
+    color: rgba(10, 8, 12, 0.98) !important;
+    font-weight: 800;
 }
 
 .nav-btn.left {
-    left: clamp(0.5rem, 2vw, 1.2rem);
+    left: 0.18rem;
+    top: 50%;
+    transform: translateY(-50%);
 }
 
 .nav-btn.right {
-    right: clamp(0.5rem, 2vw, 1.2rem);
+    right: 0.18rem;
+    top: 50%;
+    transform: translateY(-50%);
 }
 
 * {
@@ -129,6 +195,41 @@
     }
 }
 
+@keyframes sectionOut {
+    from {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        filter: blur(0);
+    }
+    to {
+        opacity: 0.08;
+        transform: scale(0.997) translateY(3px);
+        filter: blur(0.2px);
+    }
+}
+
+@keyframes sectionIn {
+    from {
+        opacity: 0.08;
+        transform: scale(1.003) translateY(4px);
+        filter: blur(0.2px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        filter: blur(0);
+    }
+}
+
+@keyframes sectionAmbient {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-1px);
+    }
+}
+
 @media (max-width: 850px) {
     .carousel-shell {
         width: 97vw;
@@ -137,20 +238,22 @@
 
     .carousel-topbar {
         grid-template-columns: 1fr;
-        gap: 0.5rem;
-        border-radius: 16px;
+        gap: 0.26rem;
+        border-radius: 14px;
         text-align: center;
+        padding: 0.3rem 0.46rem;
     }
 
     .progress-dots {
         justify-content: center;
+        justify-self: center;
         gap: 0.45rem;
     }
 
-    .dot-btn {
-        width: 0.82rem;
-        height: 0.82rem;
-        min-width: 0.82rem;
+    .progress-dots .dot-btn.p-button {
+        width: 0.72rem;
+        height: 0.72rem;
+        min-width: 0.72rem;
     }
 
     .nav-btn {
@@ -158,11 +261,21 @@
         height: 2.2rem;
         min-width: 2.2rem;
     }
+
+    .carousel-body .nav-btn.p-button {
+        width: 2.2rem;
+        height: 2.2rem;
+        min-width: 2.2rem;
+        max-width: 2.2rem;
+        min-height: 2.2rem;
+        max-height: 2.2rem;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .carousel-body,
-    .dot-btn {
+    .dot-btn,
+    .section-stage {
         transition: none;
         animation: none;
     }

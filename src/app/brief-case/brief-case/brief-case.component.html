@@ -1,15 +1,15 @@
 <div class="carousel-header p-3">
     <div class="carousel-shell">
         <div class="carousel-topbar">
-            <span class="section-tag">Section {{ index + 1 }}/{{ components.length }}</span>
-            <h2>{{ sectionTitles[index] }}</h2>
+            <div class="topbar-side"></div>
+            <p-tag class="section-tag" [value]="'Section ' + (currentIndex + 1) + '/' + components.length"></p-tag>
             <div class="progress-dots">
                 <button
                     *ngFor="let section of sectionTitles; let sectionIndex = index"
                     pButton
                     type="button"
                     class="dot-btn"
-                    [class.active]="sectionIndex === index"
+                    [class.active]="sectionIndex === currentIndex"
                     [text]="true"
                     [rounded]="true"
                     [attr.aria-label]="'Go to ' + section"
@@ -20,17 +20,21 @@
 
         <div
             class="carousel-body"
-            [style.view-transition-name]="'briefcase-' + index"
+            [style.view-transition-name]="'briefcase-' + currentIndex"
             (pointerdown)="onDragStart($event)"
-            (pointerup)="onDragEnd($event)"
-            (pointercancel)="onDragEnd($event)"
+            (touchstart)="onTouchStart($event)"
+            (touchmove)="onTouchMove($event)"
+            (touchend)="onTouchEnd($event)"
+            (touchcancel)="onTouchEnd($event)"
         >
-            <ng-container *ngComponentOutlet="currentComponent"></ng-container>
+            <div class="section-stage" [class.is-out]="transitionState === 'out'" [class.is-in]="transitionState === 'in'">
+                <ng-container *ngComponentOutlet="currentComponent"></ng-container>
+            </div>
+
+            <button *ngIf="currentIndex != 0" pButton class="nav-btn left" type="button" icon="pi pi-angle-left" (click)="prev()" [rounded]="true" severity="secondary"></button>
+            <button *ngIf="currentIndex != components.length - 1" pButton class="nav-btn right" type="button" icon="pi pi-angle-right" (click)="next()" [rounded]="true" severity="secondary"></button>
         </div>
     </div>
-
-    <button *ngIf="index != 0" pButton class="nav-btn left" type="button" icon="pi pi-angle-left" (click)="prev()" [rounded]="true" severity="secondary"></button>
-    <button *ngIf="index != components.length - 1" pButton class="nav-btn right" type="button" icon="pi pi-angle-right" (click)="next()" [rounded]="true" severity="secondary"></button>
 
     <app-cat-mascot />
 </div>

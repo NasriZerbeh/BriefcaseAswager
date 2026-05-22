@@ -1,39 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=Briem+Hand:wght@100..900&family=Dancing+Script:wght@400..700&family=Pixelify+Sans:wght@400..700&family=Sedan+SC&display=swap');
-
 * {
   margin: 0;
   padding: 0;
-}
-
-h1,
-h2,
-p,
-small {
   font-family: 'Pixelify Sans';
 }
 
-h1 {
-  margin-bottom: 43px;
-  font-size: xx-large;
-}
-
-.Component {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  text-align: left;
-  gap: 0.5rem;
-  margin-top: 0;
-  transition: transform 0.3s ease;
-  width: 100%;
-  min-height: 172px;
-  padding: 1rem 0.9rem;
-  border-radius: 14px;
-  background: rgba(20, 6, 8, 0.62);
-  border: 1px solid rgba(255, 199, 199, 0.2);
-  backdrop-filter: blur(7px);
-  animation: floatIn 420ms ease-out both;
+.pi {
+  font-family: 'primeicons' !important;
+  font-style: normal;
+  font-weight: normal;
 }
 
 .Technologies {
@@ -41,75 +15,137 @@ h1 {
   width: 100%;
   height: 100%;
   min-height: 100%;
-  text-align: center;
   border-radius: 15px;
   background-image: url(../../../assets/WaterFall.gif);
   background-position: center;
   background-size: cover;
-
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: minmax(166px, 1fr);
-  gap: 0.9rem;
-  align-items: stretch;
-  padding: 0.65rem 0.8rem 0.8rem;
+  padding: 0.65rem 0.75rem 0.85rem;
+  overflow: auto;
 }
 
-.Component:hover {
-  transform: translateY(-3px);
-  border-color: rgba(255, 140, 140, 0.72);
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
-}
-
-h1 {
-  grid-column: 1 / -1;
-  width: 100%;
+.Technologies h1 {
   color: #fff4f4;
-  margin-bottom: 0.15rem;
+  text-align: center;
+  font-size: clamp(1.7rem, 2.6vw, 2.35rem);
+  margin-bottom: 0.4rem;
 }
 
-h2 {
+.tech-accordion {
+  max-width: 980px;
+  margin: 0 auto;
+  display: grid;
+  gap: 0.62rem;
+}
+
+.tech-item {
+  border-radius: 12px;
+  border: 1px solid rgba(255, 236, 236, 0.38);
+  background: transparent;
+  overflow: hidden;
+  transition: border-color 260ms ease, box-shadow 280ms ease;
+}
+
+.tech-item.active {
+  border-color: rgba(180, 245, 255, 0.58);
+  box-shadow: inset 0 0 0 1px rgba(130, 230, 255, 0.16);
+}
+
+.tech-head {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 250, 250, 0.96);
+  display: flex;
+  align-items: center;
+  gap: 0.46rem;
+  padding: 0.84rem 1.08rem;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.tech-head > .pi {
+  color: rgba(255, 250, 250, 0.9);
+  font-size: 1.1rem;
+  min-width: 1.1rem;
+}
+
+.acc-title {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  font-size: 1.28rem;
-  color: #ffd6d6;
+  gap: 0.35rem;
+  font-size: clamp(1.08rem, 1.34vw, 1.26rem);
+  color: rgba(255, 250, 250, 0.96);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.42);
 }
 
-p {
-  margin: 0;
-  color: #ffe7e7;
-  line-height: 1.4;
+.acc-title .pi {
+  color: #7fefff;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
 }
 
-small {
-  color: rgba(255, 225, 225, 0.82);
-  line-height: 1.35;
+.tech-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  padding: 0 1.08rem;
+  background: transparent;
+  transition: grid-template-rows 340ms cubic-bezier(0.22, 0.61, 0.36, 1), opacity 220ms ease, padding 260ms ease;
 }
 
-h2 i {
-  font-size: 1.03rem;
+.tech-content.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  padding: 0.8rem 1.08rem 0.92rem;
 }
 
-@media (max-width: 1100px) {
+.tech-content-inner {
+  min-height: 0;
+  overflow: hidden;
+  transform: translateY(-4px);
+  transition: transform 260ms ease;
+}
+
+.tech-content.open .tech-content-inner {
+  transform: translateY(0);
+}
+
+.tech-content p {
+  margin: 0 0 0.2rem;
+  line-height: 1.28;
+  font-size: clamp(1.1rem, 1.38vw, 1.24rem);
+  color: #fff2f2;
+}
+
+.tech-content small {
+  color: rgba(255, 225, 225, 0.86);
+  line-height: 1.22;
+  font-size: clamp(0.96rem, 1.2vw, 1.08rem);
+}
+
+.tech-content .pi {
+  margin-right: 0.3rem;
+  color: #f6f6f6;
+}
+
+@media (max-width: 850px) {
   .Technologies {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0.52rem 0.5rem 0.72rem;
   }
-}
 
-@media (max-width: 740px) {
-  .Technologies {
-    grid-template-columns: 1fr;
+  .Technologies h1 {
+    margin-bottom: 0.35rem;
   }
-}
 
-@keyframes floatIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
+  .tech-head {
+    padding: 0.68rem 0.84rem;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+
+  .tech-content {
+    padding: 0 0.84rem;
+  }
+
+  .tech-content.open {
+    padding: 0.64rem 0.84rem 0.76rem;
   }
 }

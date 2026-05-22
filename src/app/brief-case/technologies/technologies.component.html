@@ -1,39 +1,19 @@
 <section class="Technologies text-dark pt-2 pb-3">
     <h1>Tech Stack</h1>
 
-    <article class="Component">
-        <h2><i class="pi pi-server"></i> Backend</h2>
-        <p>C# · .NET 8+ · ASP.NET Core · REST APIs · JWT</p>
-        <small>Building secure multi-tenant SaaS backends and business APIs.</small>
-    </article>
+    <div class="tech-accordion">
+        <article class="tech-item" *ngFor="let item of items; let i = index" [class.active]="activeIndex === i">
+            <button type="button" class="tech-head" (click)="toggle(i)" [attr.aria-expanded]="activeIndex === i">
+                <i class="pi" [ngClass]="activeIndex === i ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+                <span class="acc-title"><i class="pi" [ngClass]="item.icon"></i>{{ item.title }}</span>
+            </button>
 
-    <article class="Component">
-        <h2><i class="pi pi-desktop"></i> Frontend</h2>
-        <p>Angular · TypeScript · PrimeNG · HTML · CSS</p>
-        <small>Componentized UI, responsive layouts and clean UX flows.</small>
-    </article>
-
-    <article class="Component">
-        <h2><i class="pi pi-database"></i> Data</h2>
-        <p>SQL Server · PostgreSQL · EF Core · Query Optimization</p>
-        <small>Reliable schemas, migrations, indexing and data integrity.</small>
-    </article>
-
-    <article class="Component">
-        <h2><i class="pi pi-link"></i> Integrations</h2>
-        <p>Payment APIs · WhatsApp/Telegram · External Services</p>
-        <small>Async workflows, webhooks and robust service integrations.</small>
-    </article>
-
-    <article class="Component">
-        <h2><i class="pi pi-cog"></i> Engineering</h2>
-        <p>Git · Docker Basics · CI/CD Mindset · Unit Testing</p>
-        <small>Maintainable architecture, clean code and production focus.</small>
-    </article>
-
-    <article class="Component">
-        <h2><i class="pi pi-briefcase"></i> Business Focus</h2>
-        <p>SaaS products · Financial logic · Scalable modules</p>
-        <small>End-to-end delivery from requirement to deployment.</small>
-    </article>
+            <div class="tech-content" [class.open]="activeIndex === i">
+                <div class="tech-content-inner">
+                    <p><i class="pi" [ngClass]="item.icon"></i>{{ item.headline }}</p>
+                    <small>{{ item.detail }}</small>
+                </div>
+            </div>
+        </article>
+    </div>
 </section>

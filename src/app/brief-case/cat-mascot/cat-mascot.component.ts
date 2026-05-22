@@ -16,11 +16,14 @@ export class CatMascotComponent implements AfterViewInit, OnDestroy {
   facingRight = true;
   isDraggingMascot = false;
   spriteRows: string[] = [];
+  meowText = '';
+  meowOffsetX = 14;
+  meowOffsetY = 76;
 
   private isBrowser: boolean;
   private mascotWidth = 108;
   private mascotHeight = 72;
-  private edgeMargin = 28;
+  private edgeMargin = 0;
 
   private animationFrameId: number | null = null;
   private behaviorTimeoutId: ReturnType<typeof setTimeout> | null = null;
@@ -41,6 +44,8 @@ export class CatMascotComponent implements AfterViewInit, OnDestroy {
   private isPlayingWithMouse = false;
   private playIntervalId: ReturnType<typeof setInterval> | null = null;
   private playTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private meowTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private purrCooldownUntil = 0;
   private lastMouseX = 0;
   private lastMouseY = 0;
 
@@ -64,6 +69,7 @@ export class CatMascotComponent implements AfterViewInit, OnDestroy {
     if (this.behaviorTimeoutId) clearTimeout(this.behaviorTimeoutId);
     if (this.playIntervalId) clearInterval(this.playIntervalId);
     if (this.playTimeoutId) clearTimeout(this.playTimeoutId);
+    if (this.meowTimeoutId) clearTimeout(this.meowTimeoutId);
   }
 
   onMascotPointerDown(event: PointerEvent): void {
@@ -175,20 +181,25 @@ export class CatMascotComponent implements AfterViewInit, OnDestroy {
     const choose = (): void => {
       if (!this.isDraggingMascot && !this.isInAir && !this.isPlayingWithMouse) {
         const r = Math.random();
+        if (this.pose === 'lay' || this.pose === 'sit') {
+          if (Math.random() < 0.45) this.sayPurr();
+        } else if (Math.random() < 0.32) {
+          this.sayMeow();
+        }
 
-        if (r < 0.45) {
+        if (r < 0.34) {
           this.pose = 'idle';
           this.velocityX = 0;
-          this.pauseUntil = performance.now() + 4200 + Math.random() * 5200;
-        } else if (r < 0.67) {
+          this.pauseUntil = performance.now() + 2600 + Math.random() * 3200;
+        } else if (r < 0.5) {
           this.pose = 'sit';
           this.velocityX = 0;
-          this.pauseUntil = performance.now() + 7000 + Math.random() * 7000;
-        } else if (r < 0.88) {
+          this.pauseUntil = performance.now() + 3400 + Math.random() * 3600;
+        } else if (r < 0.62) {
           this.pose = 'lay';
           this.velocityX = 0;
-          this.pauseUntil = performance.now() + 8500 + Math.random() * 8500;
-        } else if (r < 0.97) {
+          this.pauseUntil = performance.now() + 4200 + Math.random() * 4200;
+        } else if (r < 0.93) {
           const speed = 24 + Math.random() * 30;
           const dir = Math.random() > 0.5 ? 1 : -1;
           this.velocityX = speed * dir;
@@ -204,7 +215,7 @@ export class CatMascotComponent implements AfterViewInit, OnDestroy {
         }
       }
 
-      const nextMs = 2400 + Math.floor(Math.random() * 3200);
+      const nextMs = 1700 + Math.floor(Math.random() * 2200);
       this.behaviorTimeoutId = setTimeout(choose, nextMs);
     };
 
@@ -389,6 +400,11 @@ export class CatMascotComponent implements AfterViewInit, OnDestroy {
 
     if (distance > 92 || Math.abs(deltaY) > 72) return;
 
+    if ((this.pose === 'sit' || this.pose === 'lay' || this.pose === 'idle') && performance.now() > this.purrCooldownUntil) {
+      this.sayPurr();
+      this.purrCooldownUntil = performance.now() + 2600;
+    }
+
     this.mouseReactionCooldownUntil = performance.now() + 3600;
     this.facingRight = deltaX > 0;
     this.pose = 'watch';
@@ -452,6 +468,31 @@ export class CatMascotComponent implements AfterViewInit, OnDestroy {
     this.facingRight = direction > 0;
     this.isInAir = true;
     this.pose = 'jump';
+  }
+
+  private sayMeow(): void {
+    const sounds = ['miau', 'meow', 'nya'];
+    this.setMeowBubbleOffset();
+    this.meowText = sounds[Math.floor(Math.random() * sounds.length)];
+    if (this.meowTimeoutId) clearTimeout(this.meowTimeoutId);
+    this.meowTimeoutId = setTimeout(() => {
+      this.meowText = '';
+    }, 1200);
+  }
+
+  private sayPurr(): void {
+    const sounds = ['prrr', 'mrrr', 'brrrp'];
+    this.setMeowBubbleOffset();
+    this.meowText = sounds[Math.floor(Math.random() * sounds.length)];
+    if (this.meowTimeoutId) clearTimeout(this.meowTimeoutId);
+    this.meowTimeoutId = setTimeout(() => {
+      this.meowText = '';
+    }, 1400);
+  }
+
+  private setMeowBubbleOffset(): void {
+    this.meowOffsetX = 2 + Math.floor(Math.random() * 44);
+    this.meowOffsetY = 66 + Math.floor(Math.random() * 28);
   }
 
   private clamp(value: number, min: number, max: number): number {

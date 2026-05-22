@@ -13,6 +13,21 @@
   cursor: grabbing;
 }
 
+.meow {
+  position: absolute;
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(20, 16, 22, 0.82);
+  color: #fff;
+  font-family: 'Pixelify Sans', sans-serif;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: meowPop 1.2s ease forwards;
+}
+
 .sprite {
   display: grid;
   grid-template-columns: repeat(96, 1.125px);
@@ -22,8 +37,8 @@
   transform: scaleX(-1);
   transform-origin: center bottom;
   filter:
-    drop-shadow(0 2px 0 rgba(255, 255, 255, 0.16))
-    drop-shadow(0 5px 0 rgba(0, 0, 0, 0.22));
+    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.12))
+    drop-shadow(0 2px 0 rgba(0, 0, 0, 0.16));
 }
 
 .mascot.facing-right .sprite {
@@ -71,4 +86,10 @@
 
 .mascot:not(.facing-right) {
   --dir: -1;
+}
+
+@keyframes meowPop {
+  0% { opacity: 0; transform: translateY(4px); }
+  15%, 80% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-3px); }
 }
