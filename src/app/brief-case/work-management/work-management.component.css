@@ -26,6 +26,11 @@ h1{
     background-position: center;
     border-radius: 15px;
     z-index: 0;
+    gap: 0.85rem;
+    align-content: flex-start;
+    justify-content: center;
+    padding-left: 0.8rem;
+    padding-right: 0.8rem;
 }
 
 .WorkManagement::before{
@@ -39,4 +44,23 @@ h1{
     background-color: black;
     opacity: 75%;
     z-index: -1;
+}
+
+.Component {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.95rem 0.6rem;
+    min-height: 102px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(7, 11, 20, 0.48);
+    backdrop-filter: blur(8px);
+    transition: transform 0.24s ease, border-color 0.24s ease;
+}
+
+.Component:hover {
+    transform: translateY(-3px);
+    border-color: rgba(82, 232, 255, 0.68);
 }

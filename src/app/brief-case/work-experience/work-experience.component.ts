@@ -10,10 +10,6 @@ import { Router, RouterModule } from '@angular/router';
   styleUrl: './work-experience.component.css'
 })
 export class WorkExperienceComponent {
-DateStartSupportCustomer: Date = new Date(2020,0,1);
-DateEndSupportCustomer: Date = new Date(2024,9,1);
-TimeInSupportCustomer: { years: number, months: number } = {years: 0, months: 0};
-
 DateStartProgrammer: Date = new Date(2024,9,1);
 TimeInProgrammer: {years: number, months: number} = {years: 0, months: 0};
 
@@ -26,7 +22,6 @@ RunDashboard() {
 }
 
 ngOnInit(){
-  this.TimeInSupportCustomer = this.GetDifferenceYearAndMonth(this.DateStartSupportCustomer, this.DateEndSupportCustomer);
   this.TimeInProgrammer = this.GetDifferenceYearAndMonth(this.DateStartProgrammer, this.DateNow);
 }
 

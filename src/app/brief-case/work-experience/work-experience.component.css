@@ -3,7 +3,7 @@
     padding: 0;
 }
 
-h1, h2, h3, button, p{
+h1, h2, h3, h4, button, p{
     font-family: 'Pixelify Sans';
     font-weight: lighter;
 }
@@ -20,8 +20,30 @@ h2{
     font-weight: bold;
 }
 
+h4 {
+    color: #9aeaff;
+    font-size: 1rem;
+    margin-top: 0.35rem;
+}
+
+p {
+    margin-top: 0.6rem;
+    line-height: 1.5;
+    color: #e2e8f0;
+}
+
 .Work{
     align-content: center;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    backdrop-filter: blur(8px);
+    transition: transform 0.24s ease, border-color 0.24s ease;
+}
+
+.Work:hover {
+    transform: translateY(-3px);
+    border-color: rgba(82, 232, 255, 0.7);
 }
 
 .Projects{
@@ -48,6 +70,9 @@ h2{
     background-position: left;
     border-radius: 15px;
     z-index: 0;
+    gap: 1rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
 }
 
 .WorkExperience::before{

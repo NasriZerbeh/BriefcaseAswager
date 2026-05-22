@@ -6,7 +6,8 @@
 
 .About_Summary {
     position: relative;
-    height: 400px;
+    height: 100%;
+    min-height: clamp(420px, 64vh, 720px);
 }
 
 .Photo_Summary {
@@ -16,8 +17,8 @@
     height: 100%;
     background-image: url(../../../assets/Room.gif);
     background-size: cover;
-    background-position: 75% 75%;
-    mask-image: linear-gradient(-70deg, black 30%, transparent 50%);
+    background-position: center;
+    mask-image: linear-gradient(-70deg, rgba(0, 0, 0, 0.96) 38%, transparent 64%);
 }
 
 .Photo_Summary::before{
@@ -28,7 +29,7 @@
     bottom: 0px;
     left: 0px;
     background-color: black;
-    opacity: 30%;
+    opacity: 16%;
 }
 
 .Details_Summary{
@@ -37,6 +38,7 @@
     height: 100%;
     align-content: center;
     text-align: center;
+    padding: 0.8rem;
 }
 
 span, p {
@@ -51,4 +53,15 @@ span
 
 p{
     font-size: clamp(1.2rem, 1.6vw, 2rem);
+}
+
+:host {
+    display: block;
+    height: 100%;
+}
+
+@media (max-width: 850px) {
+    .About_Summary {
+        min-height: clamp(360px, 58vh, 600px);
+    }
 }

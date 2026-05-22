@@ -54,15 +54,27 @@ h3
 div {
     position: relative;
     align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
 }
 
 a {
     display: flex;
     flex-direction: column;
     flex-wrap: wrap;
-    width: fit-content;
+    width: min(340px, 95%);
     color: #fff;
     text-decoration: none;
-    left: calc(var(--i) * 50%);
-    transform: translateX(calc(var(--i) * -50%));
+    left: 0;
+    transform: none;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(6, 10, 20, 0.48);
+    backdrop-filter: blur(8px);
+    transition: transform 0.24s ease, border-color 0.24s ease;
+}
+
+a:hover {
+    transform: translateY(-3px);
+    border-color: rgba(82, 232, 255, 0.66);
 }

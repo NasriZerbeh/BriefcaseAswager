@@ -5,21 +5,165 @@
     width: 100vw;
     align-items: center;
     justify-content: center;
+    background:
+        radial-gradient(circle at 18% 14%, rgba(255, 76, 76, 0.22), transparent 30%),
+        radial-gradient(circle at 82% 88%, rgba(170, 16, 16, 0.28), transparent 28%),
+        linear-gradient(122deg, #080405 8%, #130607 43%, #1b0709 100%);
+}
+
+.carousel-shell {
+    width: min(1360px, 97vw);
+    height: min(700px, 78vh);
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+}
+
+.carousel-topbar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    padding: 0.72rem 1.25rem;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(8px);
+}
+
+.section-tag {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.84rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.carousel-topbar h2 {
+    margin: 0;
+    text-align: center;
+    color: #fff;
+    font-family: 'Pixelify Sans', sans-serif;
+    font-size: clamp(1.06rem, 1.8vw, 1.5rem);
+}
+
+.progress-dots {
+    display: inline-flex;
+    gap: 0.5rem;
+}
+
+.dot-btn {
+    width: 0.88rem;
+    height: 0.88rem;
+    min-width: 0.88rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    background-color: rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dot-btn:hover {
+    background-color: rgba(255, 255, 255, 0.35);
+    transform: translateY(-1px);
+}
+
+.dot-btn.active {
+    background-color: #52e8ff;
+    box-shadow: 0 0 0 3px rgba(82, 232, 255, 0.24);
+    transform: scale(1.1);
 }
 
 .carousel-body {
     flex: 1;
-    border-radius: 15px;
-    background-color: var(--p-card-background);
-    transition: all 0.4s ease-in-out;
+    border-radius: 18px;
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 24px 45px rgba(0, 0, 0, 0.38);
+    transition: transform 0.28s ease, box-shadow 0.28s ease;
+    will-change: transform;
+    animation: fadeInUp 260ms ease-out;
+    overflow: hidden;
 }
 
-button {
+.carousel-body > * {
+    display: block;
+    height: 100%;
+}
+
+.carousel-body:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.44);
+}
+
+.nav-btn {
     position: absolute;
-    font-size: 1.2rem;
+    font-size: 1.08rem;
+    backdrop-filter: blur(10px);
+    width: 2.45rem;
+    height: 2.45rem;
+    min-width: 2.45rem;
+    border-radius: 999px;
+    opacity: 0.92;
+}
+
+.nav-btn.left {
+    left: clamp(0.5rem, 2vw, 1.2rem);
+}
+
+.nav-btn.right {
+    right: clamp(0.5rem, 2vw, 1.2rem);
 }
 
 * {
     margin: 0;
     padding: 0;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 850px) {
+    .carousel-shell {
+        width: 97vw;
+        height: 84vh;
+    }
+
+    .carousel-topbar {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+        border-radius: 16px;
+        text-align: center;
+    }
+
+    .progress-dots {
+        justify-content: center;
+        gap: 0.45rem;
+    }
+
+    .dot-btn {
+        width: 0.82rem;
+        height: 0.82rem;
+        min-width: 0.82rem;
+    }
+
+    .nav-btn {
+        width: 2.2rem;
+        height: 2.2rem;
+        min-width: 2.2rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carousel-body,
+    .dot-btn {
+        transition: none;
+        animation: none;
+    }
 }

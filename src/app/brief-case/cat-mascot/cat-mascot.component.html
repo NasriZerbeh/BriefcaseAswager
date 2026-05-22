@@ -1,0 +1,22 @@
+<div
+  class="mascot"
+  [class.dragging]="isDraggingMascot"
+  [class.facing-right]="facingRight"
+  [class.pose-fall]="pose === 'fall'"
+  [style.left.px]="mascotX"
+  [style.top.px]="mascotY"
+  (pointerdown)="onMascotPointerDown($event)"
+>
+  <div class="sprite" aria-hidden="true">
+    <ng-container *ngFor="let row of spriteRows">
+      <span
+        *ngFor="let pixel of row.split('')"
+        class="pixel"
+        [class.black]="pixel === 'K' || pixel === 'B'"
+        [class.gray]="pixel === 'G'"
+        [class.white]="pixel === 'W'"
+        [class.pink]="pixel === 'P'"
+      ></span>
+    </ng-container>
+  </div>
+</div>

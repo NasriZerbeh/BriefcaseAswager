@@ -1,0 +1,74 @@
+.mascot {
+  position: fixed;
+  width: 108px;
+  height: 72px;
+  z-index: 1200;
+  cursor: grab;
+  image-rendering: pixelated;
+  touch-action: none;
+  user-select: none;
+}
+
+.mascot.dragging {
+  cursor: grabbing;
+}
+
+.sprite {
+  display: grid;
+  grid-template-columns: repeat(96, 1.125px);
+  grid-template-rows: repeat(64, 1.125px);
+  width: 108px;
+  height: 72px;
+  transform: scaleX(-1);
+  transform-origin: center bottom;
+  filter:
+    drop-shadow(0 2px 0 rgba(255, 255, 255, 0.16))
+    drop-shadow(0 5px 0 rgba(0, 0, 0, 0.22));
+}
+
+.mascot.facing-right .sprite {
+  transform: scaleX(1);
+}
+
+.pixel {
+  width: 1.125px;
+  height: 1.125px;
+}
+
+.black {
+  background: #343240;
+}
+
+.white {
+  background: #f6f0df;
+}
+
+.gray {
+  background: #eee6d2;
+}
+
+.pink {
+  background: #ff9aa8;
+}
+
+.mascot.pose-fall .sprite {
+  animation: falling 520ms ease-in-out infinite;
+}
+
+@keyframes falling {
+  0%, 100% {
+    transform: scaleX(var(--dir, -1)) translateY(0);
+  }
+
+  50% {
+    transform: scaleX(var(--dir, -1)) translateY(2px);
+  }
+}
+
+.mascot.facing-right {
+  --dir: 1;
+}
+
+.mascot:not(.facing-right) {
+  --dir: -1;
+}
