@@ -1,59 +1,50 @@
-# BriefcaseAswager
+# Nasri Zerbeh — Portfolio (`BriefcaseAswager`)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.14.
+Portafolio web **Editorial Retro-Engineering** de **Nasri Elias Zerbeh**, Fullstack `.NET 8+/9+` Developer (Backend-focused), construido con **Angular 19**, **Signals** y estética pixel-editorial (`Pixelify Sans` + `Plus Jakarta Sans` + `JetBrains Mono` + `CatMascotComponent`).
 
-## Development server
+- **URL de producción planificada:** `https://www.tecnocats.com/portafolio-nasrizerbeh/`
+- **Idiomas:** Español (`ES`) e Inglés (`EN`) con selector en vivo basado en Angular Signals.
+- **Rutas principales:**
+  - `/` — Flujo editorial de una sola página:
+    - **Hero** con avatar pixel SVG (`NZ`), disponibilidad (`Remoto · LATAM / España · Inglés B1`), CTAs (`Ver Proyectos`, `Ver / Imprimir CV`, `Copiar Email`) y **Pipeline interactivo `.NET 8+`** (`Client -> Cloudflare -> .NET 8+ API -> Redis Cache (-60% ms) -> PG / SignalR`) con `CatMascotComponent` acoplado en la percha superior.
+    - **Experiencia:** Timeline compacto (`Serdimpre C.A.` Oct 2024 – Jun 2026, `Two Millions Dreams (TMD)` Jun 2026 – Nov 2026).
+    - **Proyectos Destacados:** Grilla 2×2 (`LEsys`, `Snap360`, `NeoCharge & Novasplay`, `NeoCharge Games`) con modal de arquitectura en sitio (`ProjectDetailModalComponent`).
+    - **Stack & Ingeniería:** Bento de 4 pilares (`Core & Backend`, `Datos, Caché & Background`, `Tiempo Real, Frontend & Seguridad`, `Cloud, VPS & Flujos IA`).
+    - **Educación & Contacto en 1 Clic:** IUJO 2025, ES/EN B1, y tarjetas con copia en 1 clic + acción directa (Email, Teléfono/WhatsApp `+58 424 596 7276`, LinkedIn, GitHub, Telegram `@Aswager`, TecnoGames).
+  - `/projects` (y alias `/Dashboard`) — Catálogo filtrable de proyectos con dock dedicado para `CatMascotComponent`.
+  - Modal **CV** (`CvModalComponent`) — Vista previa imprimible (`Print / Save PDF`).
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Desarrollo local
 
 ```bash
-ng generate --help
+npm install
+npm start
 ```
 
-## Building
+> Nota: `npm start` sirve la aplicación en `http://localhost:4200/portafolio-nasrizerbeh/` debido al `baseHref` configurado en `angular.json`.
 
-To build the project run:
+## Verificación y Build estático para producción
 
 ```bash
-ng build
+npx tsc --noEmit
+npm run build
+npx ng test --watch=false --browsers=ChromeHeadless
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+La compilación estática genera los artefactos listos para publicar en:
+`dist/briefcase-aswager/browser/`
 
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
+Verifica que `dist/briefcase-aswager/browser/index.html` contenga:
+```html
+<base href="/portafolio-nasrizerbeh/">
 ```
 
-## Running end-to-end tests
+## Despliegue en subruta `www.tecnocats.com/portafolio-nasrizerbeh/`
 
-For end-to-end (e2e) testing, run:
+Como la aplicación es una SPA estática bajo una subruta, cualquier ruta directa (por ejemplo `/portafolio-nasrizerbeh/projects`) debe hacer fallback a `index.html` dentro de esa subruta mediante Cloudflare Pages + Worker Route o Nginx detrás de Cloudflare.
 
-```bash
-ng e2e
-```
+## Documentación del Sistema de Diseño
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- Especificación técnica: [`docs/design-system.md`](docs/design-system.md)
+- Showcase interactivo (Mobile 375 px + Desktop 1280 px): [`docs/design-system-showcase.html`](docs/design-system-showcase.html)
+- Versión exportada en PDF: [`docs/design-system.pdf`](docs/design-system.pdf)

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design System Showcase — Nasri Zerbeh Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Pixelify+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #080405;
+      --bg-canvas-mid: #130607;
+      --surface-card: rgba(14, 12, 19, 0.88);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.28);
+      --accent-cyan: #52e8ff;
+      --accent-crimson: #ff5f6d;
+      --accent-emerald: #6ee7b7;
+      --accent-amber: #ffd166;
+      --text-primary: #f8fafc;
+      --text-secondary: #dbe4ef;
+      --text-muted: #94a3b8;
+      --font-display: 'Pixelify Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: linear-gradient(180deg, var(--bg-canvas), var(--bg-canvas-mid) 55%, var(--bg-canvas));
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      padding: 2rem;
+      line-height: 1.5;
+    }
+    .container { max-width: 1200px; margin: 0 auto; display: grid; gap: 1.75rem; }
+    header, .section {
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 1.4rem;
+      background: var(--surface-card);
+      display: grid;
+      gap: 1rem;
+    }
+    h1, h2, h3 { font-family: var(--font-display); }
+    h1 { font-size: 2rem; color: var(--text-primary); }
+    .subtitle { color: var(--accent-cyan); font-size: 0.95rem; font-family: var(--font-mono); }
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.8rem;
+    }
+    .swatch {
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(0,0,0,0.35);
+    }
+    .swatch-color { height: 52px; }
+    .swatch-meta { padding: 0.6rem; font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-secondary); }
+    .controls-row { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; }
+    .ui-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; padding: 0.5rem 1rem; border-radius: 12px;
+      border: 1px solid var(--border-strong); background: rgba(12,10,16,0.94);
+      color: #fff; font-family: var(--font-display); font-size: 0.95rem;
+    }
+    .ui-btn-primary { border-color: var(--accent-cyan); background: rgba(82,232,255,0.2); }
+    .ui-btn-crimson { border-color: rgba(255,95,109,0.5); background: rgba(255,95,109,0.2); }
+    .ui-badge {
+      padding: 0.24rem 0.65rem; border-radius: 8px; border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-secondary);
+    }
+    .ui-badge-emerald { border-color: rgba(110,231,183,0.48); color: var(--accent-emerald); background: rgba(110,231,183,0.14); }
+    .preview-grid {
+      display: grid;
+      grid-template-columns: 375px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .frame {
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      background: #0a0609;
+      overflow: hidden;
+    }
+    .frame-bar {
+      padding: 0.5rem 0.85rem;
+      background: rgba(255,255,255,0.05);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--accent-cyan);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .frame-body { padding: 1rem; display: grid; gap: 0.75rem; }
+    .mock-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.45rem 0.7rem; border-radius: 10px; border: 1px solid var(--border-subtle);
+      background: rgba(8,4,5,0.9); font-family: var(--font-display); font-size: 0.85rem;
+    }
+    .mock-card {
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.85rem;
+      background: rgba(14,12,19,0.9);
+      display: grid; gap: 0.45rem;
+    }
+    .mock-cols { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+    .pipe-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35rem; }
+    .pipe-node {
+      border: 1px solid var(--border-subtle); border-radius: 8px; padding: 0.4rem;
+      font-family: var(--font-mono); font-size: 0.66rem; background: rgba(12,10,16,0.95);
+    }
+    .pipe-node.active { border-color: var(--accent-emerald); color: var(--accent-emerald); }
+    @media (max-width: 900px) {
+      .preview-grid, .mock-cols, .pipe-row { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #ffffff; color: #0f172a; padding: 0.75rem; }
+      header, .section, .frame, .mock-card, .swatch, .pipe-node {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+      }
+      .subtitle, .frame-bar { color: #0369a1 !important; }
+      .ui-btn { background: #f1f5f9 !important; color: #0f172a !important; border-color: #64748b !important; }
+      .ui-badge { color: #0f172a !important; border-color: #94a3b8 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>BriefcaseAswager — Editorial Retro-Engineering</h1>
+      <p class="subtitle">Design System &amp; Responsive Catalog · Palette + Typography + Pipeline + Mobile (375px) / Desktop (1280px)</p>
+    </header>
+
+    <section class="section">
+      <h2>1. Paleta de Colores (Single Source of Truth)</h2>
+      <div class="swatch-grid">
+        <div class="swatch">
+          <div class="swatch-color" style="background:#080405"></div>
+          <div class="swatch-meta">--bg-canvas<br>#080405</div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:#ff5f6d"></div>
+          <div class="swatch-meta">--accent-crimson<br>#ff5f6d</div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:#52e8ff"></div>
+          <div class="swatch-meta">--accent-cyan<br>#52e8ff</div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:#6ee7b7"></div>
+          <div class="swatch-meta">--accent-emerald<br>#6ee7b7</div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:#ffd166"></div>
+          <div class="swatch-meta">--accent-amber<br>#ffd166</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>2. Tipografía, Tokens de Movimiento y Controles</h2>
+      <p><strong>Display:</strong> Pixelify Sans · <strong>Body:</strong> Plus Jakarta Sans · <strong>Mono:</strong> JetBrains Mono</p>
+      <p class="subtitle">--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1) · 140ms / 260ms / 420ms · prefers-reduced-motion</p>
+      <div class="controls-row">
+        <span class="ui-btn ui-btn-primary">Ver Proyectos</span>
+        <span class="ui-btn ui-btn-crimson">Ver / Imprimir CV</span>
+        <span class="ui-btn">Copiar Email</span>
+        <span class="ui-badge ui-badge-emerald">-60% ms API</span>
+        <span class="ui-badge">ES | EN</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>3. Vistas Responsive (Mobile 375 px + Desktop 1280 px)</h2>
+      <div class="preview-grid">
+        <div class="frame">
+          <div class="frame-bar">Mobile (375 px) · Drawer + Hero + Stack 1-Col</div>
+          <div class="frame-body">
+            <div class="mock-nav">
+              <span>NZ // .NET</span>
+              <span>ES|EN · CV · [≡]</span>
+            </div>
+            <div class="mock-card">
+              <span class="ui-badge ui-badge-emerald">Remoto · LATAM / España · B1</span>
+              <h3>Nasri Zerbeh</h3>
+              <p style="font-size:0.84rem;color:#dbe4ef;">Fullstack .NET 8+/9+ · Multi-Tenant, Redis -60% ms, PostgreSQL &amp; Angular.</p>
+              <span class="ui-btn ui-btn-primary">Ver Proyectos</span>
+              <span class="ui-btn ui-btn-crimson">Ver / Imprimir CV</span>
+            </div>
+            <div class="mock-card">
+              <h3>Pipeline .NET 8+ + Nya-Bot</h3>
+              <p style="font-size:0.78rem;color:#94a3b8;">Mascota acoplada en percha superior + grilla táctil 2 columnas.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="frame">
+          <div class="frame-bar">Desktop (1280 px+) · Sticky Navbar + Hero Split + 2×2 Proyectos</div>
+          <div class="frame-body">
+            <div class="mock-nav">
+              <span>NZ // .NET</span>
+              <span>Inicio · Experiencia · Proyectos · Stack · Contacto</span>
+              <span>ES|EN · Catálogo · CV</span>
+            </div>
+            <div class="mock-cols">
+              <div class="mock-card">
+                <span class="ui-badge ui-badge-emerald">Remoto · LATAM / España · Inglés B1</span>
+                <h3>Nasri Zerbeh</h3>
+                <p style="font-size:0.85rem;color:#dbe4ef;">[Avatar Pixel NZ] C#, ASP.NET Core, Multi-Tenant, Redis, SignalR &amp; Angular.</p>
+              </div>
+              <div class="mock-card">
+                <h3>Pipeline .NET 8+ (Nya-Bot arriba)</h3>
+                <div class="pipe-row">
+                  <div class="pipe-node">01 Client</div>
+                  <div class="pipe-node">02 Cloudflare</div>
+                  <div class="pipe-node">.NET 8+ API</div>
+                  <div class="pipe-node active">Redis -60%</div>
+                  <div class="pipe-node">PG / SignalR</div>
+                </div>
+              </div>
+            </div>
+            <div class="mock-cols">
+              <div class="mock-card">
+                <strong>LEsys &amp; Snap360</strong>
+                <p style="font-size:0.82rem;color:#94a3b8;">Serdimpre C.A. (-60% API) &amp; TMD (.NET Hardware) · Modal de Arquitectura</p>
+              </div>
+              <div class="mock-card">
+                <strong>NeoCharge SaaS &amp; TecnoGames</strong>
+                <p style="font-size:0.82rem;color:#94a3b8;">Catálogo /projects + Contacto 1-Clic (Email, WhatsApp, LinkedIn, GitHub, Telegram)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<div class="pipeline-wrapper">
+  <div class="mascot-perch-bar">
+    <div class="perch-mascot-slot">
+      <app-cat-mascot [docked]="true" [compact]="true" />
+    </div>
+    <span class="perch-hint font-mono">{{ i18n.copy().pipeline.mascotHint }}</span>
+  </div>
+
+  <section class="pipeline-terminal" [attr.aria-label]="i18n.copy().pipeline.title">
+    <div class="pipeline-terminal-bg" aria-hidden="true"></div>
+    <div class="pipeline-terminal-scrim" aria-hidden="true"></div>
+
+    <div class="pipeline-content">
+      <header class="terminal-bar">
+        <div class="terminal-dots" aria-hidden="true">
+          <span class="dot dot-crimson"></span>
+          <span class="dot dot-amber"></span>
+          <span class="dot dot-emerald"></span>
+        </div>
+        <div class="terminal-title-group">
+          <span class="terminal-title font-mono">{{ i18n.copy().pipeline.title }}</span>
+          <span class="terminal-subtitle">{{ i18n.copy().pipeline.subtitle }}</span>
+        </div>
+        <span class="ui-badge ui-badge-emerald">LIVE // 60fps</span>
+      </header>
+
+      <div class="pipeline-track-wrap" role="tablist" [attr.aria-label]="i18n.copy().pipeline.title">
+        @for (node of i18n.copy().pipeline.nodes; track node.id; let last = $last) {
+          <button
+            type="button"
+            role="tab"
+            class="pipeline-node"
+            [class.is-active]="activeNode().id === node.id"
+            [attr.data-tone]="node.tone"
+            [attr.aria-selected]="activeNode().id === node.id"
+            (click)="selectNode(node.id)"
+          >
+            <span class="node-head">
+              <span class="node-step font-mono">{{ node.step }}</span>
+              <i class="pi" [ngClass]="node.icon" aria-hidden="true"></i>
+            </span>
+            <span class="node-label">{{ node.label }}</span>
+            <span class="node-metric font-mono">{{ node.shortMetric }}</span>
+          </button>
+
+          @if (!last) {
+            <div class="pipeline-connector" aria-hidden="true">
+              <span class="connector-line"></span>
+              <span class="packet-pulse"></span>
+            </div>
+          }
+        }
+      </div>
+
+      <article class="telemetry-panel" role="tabpanel">
+        <div class="telemetry-header">
+          <div>
+            <span class="telemetry-step font-mono">NODE {{ activeNode().step }} // {{ activeNode().label }}</span>
+            <h2 class="telemetry-title">{{ activeNode().title }}</h2>
+          </div>
+          <span class="ui-badge ui-badge-accent">{{ activeNode().shortMetric }}</span>
+        </div>
+
+        <p class="telemetry-detail">{{ activeNode().detail }}</p>
+
+        <div class="telemetry-footer">
+          <div class="telemetry-tags">
+            <span class="ui-badge" *ngFor="let tag of activeNode().tags">{{ tag }}</span>
+          </div>
+          <span class="telemetry-hint font-mono">{{ i18n.copy().pipeline.clickHint }}</span>
+        </div>
+      </article>
+    </div>
+  </section>
+</div>

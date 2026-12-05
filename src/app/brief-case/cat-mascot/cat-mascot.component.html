@@ -1,13 +1,28 @@
 <div
   class="mascot"
+  [class.docked]="docked"
+  [class.compact]="compact"
   [class.dragging]="isDraggingMascot"
   [class.facing-right]="facingRight"
   [class.pose-fall]="pose === 'fall'"
   [style.left.px]="mascotX"
   [style.top.px]="mascotY"
+  role="button"
+  tabindex="0"
+  aria-label="Nya-Bot pixel mascot"
   (pointerdown)="onMascotPointerDown($event)"
+  (mouseenter)="onMascotMouseEnter()"
+  (keydown)="onMascotKeydown($event)"
 >
-  <div class="meow" *ngIf="meowText" [style.left.px]="meowOffsetX" [style.bottom.px]="meowOffsetY">{{ meowText }}</div>
+  <div
+    class="meow"
+    *ngIf="meowText"
+    [class.meow-inline]="docked"
+    [style.left.px]="meowOffsetX"
+    [style.bottom.px]="docked ? null : meowOffsetY"
+  >
+    {{ meowText }}
+  </div>
   <div class="sprite" aria-hidden="true">
     <ng-container *ngFor="let row of spriteRows">
       <span

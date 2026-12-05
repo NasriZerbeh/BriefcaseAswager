@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { DashboardComponent } from './dashboard/dashboard/dashboard.component';
 import { BriefCaseComponent } from './brief-case/brief-case/brief-case.component';
 
 export const routes: Routes = [
@@ -8,8 +7,17 @@ export const routes: Routes = [
     component: BriefCaseComponent
   },
   {
+    path: 'projects',
+    loadComponent: () =>
+      import('./projects/projects-showcase.component').then((m) => m.ProjectsShowcaseComponent)
+  },
+  {
     path: 'Dashboard',
-    component: DashboardComponent
+    loadComponent: () =>
+      import('./projects/projects-showcase.component').then((m) => m.ProjectsShowcaseComponent)
+  },
+  {
+    path: '**',
+    redirectTo: ''
   }
 ];
-

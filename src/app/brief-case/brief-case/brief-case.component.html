@@ -1,40 +1,353 @@
-<div class="carousel-header p-3">
-    <div class="carousel-shell">
-        <div class="carousel-topbar">
-            <div class="topbar-side"></div>
-            <p-tag class="section-tag" [value]="'Section ' + (currentIndex + 1) + '/' + components.length"></p-tag>
-            <div class="progress-dots">
+<div class="editorial-page">
+  <app-site-navbar mode="editorial" />
+
+  <main class="editorial-main">
+    <!-- 1. HERO + INTERACTIVE .NET PIPELINE -->
+    <section id="inicio" class="hero-section">
+      <div class="editorial-container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-identity-row">
+            <!-- Developer profile photo inside pixel-accented frame -->
+            <figure class="avatar-frame">
+              <img
+                class="avatar-photo"
+                src="images/nasri-profile.jpg"
+                alt="Nasri Elias Zerbeh"
+                width="68"
+                height="68"
+                decoding="async"
+                fetchpriority="high"
+              />
+              <span class="avatar-status-dot" aria-hidden="true"></span>
+            </figure>
+
+            <div class="identity-badges">
+              <span class="ui-badge ui-badge-emerald">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                {{ i18n.copy().home.availabilityBadge }}
+              </span>
+              <span class="hero-eyebrow font-mono">{{ i18n.copy().home.eyebrow }}</span>
+            </div>
+          </div>
+
+          <h1 class="hero-title">{{ i18n.copy().home.name }}</h1>
+          <p class="hero-role">{{ i18n.copy().home.role }}</p>
+          <p class="hero-tagline">{{ i18n.copy().home.tagline }}</p>
+
+          <div class="hero-cta-row">
+            <button type="button" class="ui-btn ui-btn-primary" (click)="scrollToSection('proyectos')">
+              <i class="pi pi-th-large" aria-hidden="true"></i>
+              <span>{{ i18n.copy().home.primaryCta }}</span>
+            </button>
+
+            <button type="button" class="ui-btn ui-btn-crimson" (click)="cvModal.open()">
+              <i class="pi pi-file-pdf" aria-hidden="true"></i>
+              <span>{{ i18n.copy().home.cvCta }}</span>
+            </button>
+
+            <button
+              type="button"
+              class="ui-btn ui-btn-ghost"
+              (click)="copyHeroEmail()"
+            >
+              <i
+                class="pi"
+                [ngClass]="clipboard.copiedKey() === 'hero-email' ? 'pi-check' : 'pi-copy'"
+                aria-hidden="true"
+              ></i>
+              <span>
+                {{
+                  clipboard.copiedKey() === 'hero-email'
+                    ? i18n.copy().home.copiedLabel
+                    : i18n.copy().home.copyEmailCta
+                }}
+              </span>
+            </button>
+          </div>
+
+          <dl class="hero-metrics">
+            <div class="metric-item" *ngFor="let item of i18n.copy().home.highlights">
+              <dt class="metric-value font-display">{{ item.value }}</dt>
+              <dd class="metric-label">{{ item.label }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-visual">
+          <app-pipeline-visualizer />
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. EXPERIENCIA (COMPACT EDITORIAL TIMELINE) -->
+    <section id="experiencia" class="section-band" appReveal>
+      <div class="editorial-container">
+        <header class="section-header">
+          <span class="section-eyebrow">{{ i18n.copy().experience.eyebrow }}</span>
+          <h2 class="section-title">{{ i18n.copy().experience.title }}</h2>
+          <p class="section-subtitle">{{ i18n.copy().experience.subtitle }}</p>
+        </header>
+
+        <ol class="timeline-list">
+          <li
+            class="timeline-item"
+            *ngFor="let exp of i18n.copy().experience.items; let idx = index"
+            appReveal
+            [revealDelay]="idx * 70"
+          >
+            <div class="timeline-rail" aria-hidden="true">
+              <span class="timeline-node"></span>
+            </div>
+
+            <article class="ui-card timeline-card">
+              <div class="timeline-card-head">
+                <div>
+                  <h3 class="timeline-company">{{ exp.company }}</h3>
+                  <p class="timeline-role">{{ exp.role }} · {{ exp.contractType }}</p>
+                </div>
+                <div class="timeline-badges">
+                  <span class="ui-badge font-mono">{{ exp.period }}</span>
+                  <span class="ui-badge ui-badge-emerald">{{ exp.impactBadge }}</span>
+                </div>
+              </div>
+
+              <p class="timeline-summary">{{ exp.summary }}</p>
+
+              <ul class="timeline-highlights">
+                <li *ngFor="let point of exp.highlights">{{ point }}</li>
+              </ul>
+
+              <div class="tag-cloud">
+                <span class="ui-badge" *ngFor="let tech of exp.stack">{{ tech }}</span>
+              </div>
+            </article>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 3. PROYECTOS DESTACADOS (2x2 GRID + ARCHITECTURE MODAL + /projects ROUTE) -->
+    <section id="proyectos" class="section-band" appReveal>
+      <div class="editorial-container">
+        <div class="section-header-row">
+          <header class="section-header">
+            <span class="section-eyebrow">{{ i18n.copy().projects.eyebrow }}</span>
+            <h2 class="section-title">{{ i18n.copy().projects.pageTitle }}</h2>
+            <p class="section-subtitle">{{ i18n.copy().projects.pageSubtitle }}</p>
+          </header>
+
+          <a class="ui-btn ui-btn-ghost ui-btn-sm" routerLink="/projects">
+            <span>{{ i18n.copy().projects.allCatalogCta }}</span>
+            <i class="pi pi-arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <div class="projects-grid">
+          <article
+            class="ui-card project-card"
+            *ngFor="let project of i18n.copy().projects.items; let idx = index"
+            [attr.data-tone]="project.accentTone"
+            appReveal
+            [revealDelay]="idx * 60"
+          >
+            <div class="project-card-top">
+              <span
+                class="ui-badge"
+                [class.ui-badge-emerald]="project.accentTone === 'emerald'"
+                [class.ui-badge-crimson]="project.accentTone === 'crimson'"
+                [class.ui-badge-amber]="project.accentTone === 'amber'"
+                [class.ui-badge-accent]="project.accentTone === 'cyan'"
+              >
+                {{ project.categoryLabel }}
+              </span>
+              <span class="project-period font-mono">{{ project.subtitle }}</span>
+            </div>
+
+            <h3 class="project-title">{{ project.title }}</h3>
+            <p class="project-desc">{{ project.description }}</p>
+
+            <ul class="project-preview-points">
+              <li *ngFor="let point of project.architectureHighlights | slice:0:2">{{ point }}</li>
+            </ul>
+
+            <div class="tag-cloud">
+              <span class="ui-badge" *ngFor="let tech of project.stack | slice:0:5">{{ tech }}</span>
+            </div>
+
+            <div class="project-card-actions">
+              <button
+                type="button"
+                class="ui-btn ui-btn-primary ui-btn-sm"
+                (click)="openProject(project)"
+              >
+                <i class="pi pi-sitemap" aria-hidden="true"></i>
+                <span>{{ i18n.copy().projects.inspectCta }}</span>
+              </button>
+
+              <a
+                class="ui-btn ui-btn-ghost ui-btn-sm"
+                [href]="project.primaryLinkUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i class="pi" [ngClass]="project.isLiveUrl ? 'pi-external-link' : 'pi-github'" aria-hidden="true"></i>
+                <span>{{ project.primaryLinkLabel }}</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. STACK & INGENIERÍA (4-PILLAR BENTO) -->
+    <section id="stack" class="section-band" appReveal>
+      <div class="editorial-container">
+        <header class="section-header">
+          <span class="section-eyebrow">{{ i18n.copy().stack.eyebrow }}</span>
+          <h2 class="section-title">{{ i18n.copy().stack.title }}</h2>
+          <p class="section-subtitle">{{ i18n.copy().stack.subtitle }}</p>
+        </header>
+
+        <div class="bento-grid">
+          <article
+            class="ui-card bento-card"
+            *ngFor="let pillar of i18n.copy().stack.items; let idx = index"
+            [attr.data-tone]="pillar.tone"
+            appReveal
+            [revealDelay]="idx * 55"
+          >
+            <div class="bento-head">
+              <span class="bento-eyebrow font-mono">{{ pillar.eyebrow }}</span>
+              <span class="bento-icon-box" aria-hidden="true">
+                <i class="pi" [ngClass]="pillar.icon"></i>
+              </span>
+            </div>
+
+            <h3 class="bento-title">{{ pillar.title }}</h3>
+            <p class="bento-headline font-mono">{{ pillar.headline }}</p>
+            <p class="bento-detail">{{ pillar.detail }}</p>
+
+            <div class="tag-cloud">
+              <span class="ui-badge" *ngFor="let tag of pillar.tags">{{ tag }}</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. EDUCACIÓN, IDIOMAS & CONTACTO EN 1 CLIC -->
+    <section id="contacto" class="section-band section-band-last" appReveal>
+      <div class="editorial-container contact-layout">
+        <div class="edu-block">
+          <header class="section-header">
+            <span class="section-eyebrow">{{ i18n.copy().education.eyebrow }}</span>
+            <h2 class="section-title">{{ i18n.copy().education.title }}</h2>
+          </header>
+
+          <div class="edu-grid">
+            <article class="ui-card edu-card" *ngFor="let card of i18n.copy().education.cards">
+              <div class="edu-card-head">
+                <span class="edu-icon" aria-hidden="true">
+                  <i class="pi" [ngClass]="card.icon"></i>
+                </span>
+                <div>
+                  <h3 class="edu-title">{{ card.title }}</h3>
+                  <span class="ui-badge ui-badge-accent">{{ card.badge }}</span>
+                </div>
+              </div>
+              <ul class="edu-lines">
+                <li *ngFor="let line of card.lines">{{ line }}</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <div class="contact-block">
+          <header class="section-header">
+            <span class="section-eyebrow">{{ i18n.copy().contacts.eyebrow }}</span>
+            <h2 class="section-title">{{ i18n.copy().contacts.title }}</h2>
+            <p class="section-subtitle">{{ i18n.copy().contacts.subtitle }}</p>
+          </header>
+
+          <div class="contacts-grid">
+            <article
+              class="ui-card contact-card"
+              *ngFor="let item of i18n.copy().contacts.items; let idx = index"
+              [attr.data-tone]="item.tone"
+              appReveal
+              [revealDelay]="idx * 40"
+            >
+              <div class="contact-card-head">
+                <span class="contact-label">
+                  <i class="pi" [ngClass]="item.icon" aria-hidden="true"></i>
+                  <span>{{ item.label }}</span>
+                </span>
+              </div>
+
+              <p class="contact-handle font-mono">{{ item.handle }}</p>
+
+              <div class="contact-actions">
                 <button
-                    *ngFor="let section of sectionTitles; let sectionIndex = index"
-                    pButton
-                    type="button"
-                    class="dot-btn"
-                    [class.active]="sectionIndex === currentIndex"
-                    [text]="true"
-                    [rounded]="true"
-                    [attr.aria-label]="'Go to ' + section"
-                    (click)="goTo(sectionIndex)"
-                ></button>
-            </div>
-        </div>
+                  type="button"
+                  class="ui-btn ui-btn-ghost ui-btn-sm"
+                  (click)="copyContact(item.id, item.copyValue)"
+                >
+                  <i
+                    class="pi"
+                    [ngClass]="clipboard.copiedKey() === item.id ? 'pi-check' : 'pi-copy'"
+                    aria-hidden="true"
+                  ></i>
+                  <span>
+                    {{
+                      clipboard.copiedKey() === item.id
+                        ? i18n.copy().home.copiedLabel
+                        : i18n.copy().contacts.copyBtn
+                    }}
+                  </span>
+                </button>
 
-        <div
-            class="carousel-body"
-            [style.view-transition-name]="'briefcase-' + currentIndex"
-            (pointerdown)="onDragStart($event)"
-            (touchstart)="onTouchStart($event)"
-            (touchmove)="onTouchMove($event)"
-            (touchend)="onTouchEnd($event)"
-            (touchcancel)="onTouchEnd($event)"
-        >
-            <div class="section-stage" [class.is-out]="transitionState === 'out'" [class.is-in]="transitionState === 'in'">
-                <ng-container *ngComponentOutlet="currentComponent"></ng-container>
-            </div>
-
-            <button *ngIf="currentIndex != 0" pButton class="nav-btn left" type="button" icon="pi pi-angle-left" (click)="prev()" [rounded]="true" severity="secondary"></button>
-            <button *ngIf="currentIndex != components.length - 1" pButton class="nav-btn right" type="button" icon="pi pi-angle-right" (click)="next()" [rounded]="true" severity="secondary"></button>
+                <a
+                  class="ui-btn ui-btn-primary ui-btn-sm"
+                  [href]="item.href"
+                  [attr.target]="item.external ? '_blank' : null"
+                  [attr.rel]="item.external ? 'noopener noreferrer' : null"
+                >
+                  <span>{{ item.actionLabel }}</span>
+                  <i class="pi pi-arrow-up-right" aria-hidden="true"></i>
+                </a>
+              </div>
+            </article>
+          </div>
         </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="editorial-footer no-print">
+    <div class="editorial-container footer-inner">
+      <div class="footer-meta">
+        <span class="font-display footer-brand">{{ i18n.copy().footer.note }}</span>
+        <span class="font-mono footer-loc">{{ i18n.copy().footer.location }}</span>
+      </div>
+      <div class="footer-links">
+        <a class="ui-btn ui-btn-ghost ui-btn-sm" routerLink="/projects">
+          <i class="pi pi-folder-open" aria-hidden="true"></i>
+          <span>{{ i18n.copy().nav.projectsCta }}</span>
+        </a>
+        <button type="button" class="ui-btn ui-btn-ghost ui-btn-sm" (click)="cvModal.open()">
+          <i class="pi pi-file-pdf" aria-hidden="true"></i>
+          <span>{{ i18n.copy().nav.cvCta }}</span>
+        </button>
+      </div>
     </div>
+  </footer>
 
-    <app-cat-mascot />
+  @if (clipboard.toastMessage()) {
+    <div class="copy-toast" role="status" aria-live="polite">
+      <i class="pi pi-check-circle" aria-hidden="true"></i>
+      <span>{{ clipboard.toastMessage() }}</span>
+    </div>
+  }
+
+  <app-project-detail-modal [project]="selectedProject()" (closed)="closeProject()" />
 </div>

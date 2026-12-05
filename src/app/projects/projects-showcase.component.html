@@ -1,0 +1,113 @@
+<div class="editorial-page showcase-page">
+  <app-site-navbar mode="projects" />
+
+  <div class="editorial-container showcase-container">
+    <section class="ui-card showcase-hero" appReveal>
+      <span class="section-eyebrow">{{ i18n.copy().projects.eyebrow }}</span>
+      <h1 class="section-title">{{ i18n.copy().projects.pageTitle }}</h1>
+      <p class="section-subtitle">{{ i18n.copy().projects.pageSubtitle }}</p>
+
+      <div class="filter-row" role="tablist" aria-label="Project categories">
+        <button
+          type="button"
+          role="tab"
+          class="filter-pill"
+          [class.active]="activeFilter() === 'all'"
+          [attr.aria-selected]="activeFilter() === 'all'"
+          (click)="setFilter('all')"
+        >
+          {{ i18n.copy().projects.filterAll }}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="filter-pill"
+          [class.active]="activeFilter() === 'saas'"
+          [attr.aria-selected]="activeFilter() === 'saas'"
+          (click)="setFilter('saas')"
+        >
+          {{ i18n.copy().projects.filterSaas }}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="filter-pill"
+          [class.active]="activeFilter() === 'hardware'"
+          [attr.aria-selected]="activeFilter() === 'hardware'"
+          (click)="setFilter('hardware')"
+        >
+          {{ i18n.copy().projects.filterHardware }}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="filter-pill"
+          [class.active]="activeFilter() === 'realtime'"
+          [attr.aria-selected]="activeFilter() === 'realtime'"
+          (click)="setFilter('realtime')"
+        >
+          {{ i18n.copy().projects.filterRealtime }}
+        </button>
+      </div>
+    </section>
+
+    <main class="projects-grid">
+      <article
+        class="ui-card project-card"
+        *ngFor="let project of filteredProjects(); let idx = index"
+        appReveal
+        [revealDelay]="idx * 50"
+      >
+        <div class="card-head">
+          <span
+            class="ui-badge"
+            [class.ui-badge-emerald]="project.accentTone === 'emerald'"
+            [class.ui-badge-crimson]="project.accentTone === 'crimson'"
+            [class.ui-badge-amber]="project.accentTone === 'amber'"
+            [class.ui-badge-accent]="project.accentTone === 'cyan'"
+          >
+            {{ project.categoryLabel }}
+          </span>
+          <span class="project-subtitle font-mono">{{ project.subtitle }}</span>
+        </div>
+
+        <h2 class="project-title">{{ project.title }}</h2>
+        <p class="project-desc">{{ project.description }}</p>
+
+        <div class="highlights-box">
+          <h3>{{ i18n.copy().projects.highlightsTitle }}</h3>
+          <ul>
+            <li *ngFor="let item of project.architectureHighlights">{{ item }}</li>
+          </ul>
+        </div>
+
+        <div class="stack-row">
+          <span class="ui-badge" *ngFor="let tech of project.stack">{{ tech }}</span>
+        </div>
+
+        <div class="card-footer">
+          <button type="button" class="ui-btn ui-btn-primary ui-btn-sm" (click)="openProject(project)">
+            <i class="pi pi-sitemap" aria-hidden="true"></i>
+            <span>{{ i18n.copy().projects.inspectCta }}</span>
+          </button>
+
+          <a
+            class="ui-btn ui-btn-ghost ui-btn-sm"
+            [href]="project.primaryLinkUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <i class="pi" [ngClass]="project.isLiveUrl ? 'pi-external-link' : 'pi-github'" aria-hidden="true"></i>
+            <span>{{ project.primaryLinkLabel }}</span>
+          </a>
+        </div>
+      </article>
+    </main>
+
+    <footer class="ui-card showcase-mascot-dock" aria-label="Mascot companion dock">
+      <app-cat-mascot [docked]="true" [compact]="isMobileLayout()" />
+    </footer>
+  </div>
+
+  <app-project-detail-modal [project]="selectedProject()" (closed)="closeProject()" />
+</div>

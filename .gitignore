@@ -2,16 +2,19 @@
 
 # Compiled output
 /dist
+dist/
 /tmp
 /out-tsc
 /bazel-out
 
 # Node
 /node_modules
+node_modules/
 npm-debug.log
 yarn-error.log
 
 # IDEs and editors
+.vs/
 .idea/
 .project
 .classpath
@@ -29,6 +32,7 @@ yarn-error.log
 .history/*
 
 # Miscellaneous
+.angular/
 /.angular/cache
 .sass-cache/
 /connect.lock

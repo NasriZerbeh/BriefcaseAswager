@@ -1,0 +1,93 @@
+<header class="navbar-wrap no-print">
+  <div class="editorial-container navbar-inner">
+    <a class="brand-mark" routerLink="/" (click)="closeMenu()">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>{{ i18n.copy().nav.brand }}</span>
+    </a>
+
+    @if (mode === 'editorial') {
+      <nav class="nav-links" aria-label="Secciones del portafolio">
+        <button
+          *ngFor="let item of i18n.copy().nav.anchors"
+          type="button"
+          class="nav-link-btn"
+          (click)="scrollToSection(item.id)"
+        >
+          {{ item.label }}
+        </button>
+      </nav>
+    } @else {
+      <nav class="nav-links" aria-label="Navegación">
+        <a class="nav-link-btn" routerLink="/">
+          <i class="pi pi-arrow-left" aria-hidden="true"></i>
+          <span>{{ i18n.copy().nav.backToPortfolio }}</span>
+        </a>
+      </nav>
+    }
+
+    <div class="nav-actions">
+      <div class="lang-switch" role="group" aria-label="Language selector">
+        <button
+          type="button"
+          class="lang-btn"
+          [class.active]="i18n.lang() === 'es'"
+          (click)="i18n.setLang('es')"
+        >
+          ES
+        </button>
+        <button
+          type="button"
+          class="lang-btn"
+          [class.active]="i18n.lang() === 'en'"
+          (click)="i18n.setLang('en')"
+        >
+          EN
+        </button>
+      </div>
+
+      @if (mode === 'editorial') {
+        <a class="ui-btn ui-btn-ghost ui-btn-sm desktop-only" routerLink="/projects">
+          <i class="pi pi-folder-open" aria-hidden="true"></i>
+          <span>{{ i18n.copy().nav.projectsCta }}</span>
+        </a>
+      }
+
+      <button type="button" class="ui-btn ui-btn-primary ui-btn-sm" (click)="cvModal.open(); closeMenu()">
+        <i class="pi pi-file-pdf" aria-hidden="true"></i>
+        <span>{{ i18n.copy().nav.cvCta }}</span>
+      </button>
+
+      @if (mode === 'editorial') {
+        <button
+          type="button"
+          class="menu-toggle"
+          [attr.aria-expanded]="mobileMenuOpen()"
+          [attr.aria-label]="mobileMenuOpen() ? i18n.copy().nav.menuCloseLabel : i18n.copy().nav.menuOpenLabel"
+          (click)="toggleMenu()"
+        >
+          <i class="pi" [ngClass]="mobileMenuOpen() ? 'pi-times' : 'pi-bars'" aria-hidden="true"></i>
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (mode === 'editorial' && mobileMenuOpen()) {
+    <div class="mobile-drawer" role="dialog" aria-label="Menú móvil">
+      <nav class="mobile-drawer-links">
+        <button
+          *ngFor="let item of i18n.copy().nav.anchors"
+          type="button"
+          class="mobile-nav-item"
+          (click)="scrollToSection(item.id)"
+        >
+          <span>{{ item.label }}</span>
+          <i class="pi pi-arrow-right" aria-hidden="true"></i>
+        </button>
+        <a class="mobile-nav-item mobile-nav-accent" routerLink="/projects" (click)="closeMenu()">
+          <span>{{ i18n.copy().nav.projectsCta }}</span>
+          <i class="pi pi-folder-open" aria-hidden="true"></i>
+        </a>
+      </nav>
+    </div>
+  }
+</header>

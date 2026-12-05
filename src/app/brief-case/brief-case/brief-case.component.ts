@@ -1,196 +1,62 @@
-import { Component, HostListener, Type } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ButtonModule } from 'primeng/button';
-import { TagModule } from 'primeng/tag';
-import { HomeComponent } from '../home/home.component';
-import { AboutMeComponent } from '../about-me/about-me.component';
-import { DetailsAboutMeComponent } from '../details-about-me/details-about-me.component';
-import { EducationComponent } from '../education/education.component';
-import { TechnologiesComponent } from '../technologies/technologies.component';
-import { WorkManagementComponent } from '../work-management/work-management.component';
-import { WorkExperienceComponent } from '../work-experience/work-experience.component';
-import { ContactsComponent } from '../contacts/contacts.component';
-import { CatMascotComponent } from '../cat-mascot/cat-mascot.component';
+import { RouterModule } from '@angular/router';
+import { PortfolioI18nService, ProjectItem } from '../../core/i18n/portfolio-i18n.service';
+import { CvModalService } from '../../core/cv/cv-modal.service';
+import { ClipboardFeedbackService } from '../../core/clipboard/clipboard-feedback.service';
+import { RevealDirective } from '../../shared/directives/reveal.directive';
+import { SiteNavbarComponent } from '../../shared/components/site-navbar/site-navbar.component';
+import { PipelineVisualizerComponent } from '../../shared/components/pipeline-visualizer/pipeline-visualizer.component';
+import { ProjectDetailModalComponent } from '../../shared/components/project-detail-modal/project-detail-modal.component';
 
 @Component({
   selector: 'app-brief-case',
-  imports: [ButtonModule, TagModule, CommonModule, CatMascotComponent],
+  standalone: true,
+  imports: [
+    CommonModule,
+    RouterModule,
+    RevealDirective,
+    SiteNavbarComponent,
+    PipelineVisualizerComponent,
+    ProjectDetailModalComponent
+  ],
   templateUrl: './brief-case.component.html',
   styleUrl: './brief-case.component.css'
 })
 export class BriefCaseComponent {
-  components: Type<any>[] = [HomeComponent, AboutMeComponent, DetailsAboutMeComponent, EducationComponent, TechnologiesComponent, WorkManagementComponent, WorkExperienceComponent, ContactsComponent];
-  sectionTitles: string[] = [
-    'Home',
-    'About',
-    'Profile',
-    'Education',
-    'Tech Stack',
-    'Workflow',
-    'Experience',
-    'Contact'
-  ];
-  currentIndex = 0;
-  transitionState: 'idle' | 'out' | 'in' = 'idle';
-  private transitionLock = false;
-  private dragStartX = 0;
-  private dragStartY = 0;
-  private dragCurrentX = 0;
-  private dragCurrentY = 0;
-  private dragging = false;
-  private dragPointerType: string = '';
+  readonly i18n = inject(PortfolioI18nService);
+  readonly cvModal = inject(CvModalService);
+  readonly clipboard = inject(ClipboardFeedbackService);
 
-  get currentComponent(): Type<any> {
-    return this.components[this.currentIndex];
+  readonly selectedProject = signal<ProjectItem | null>(null);
+
+  scrollToSection(sectionId: string): void {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    const target = document.getElementById(sectionId);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
-  next(): void {
-    const nextIndex = (this.currentIndex + 1) % this.components.length;
-    this.navigateTo(nextIndex);
+  openProject(project: ProjectItem): void {
+    this.selectedProject.set(project);
   }
 
-  prev(): void {
-    const prevIndex = (this.currentIndex - 1 + this.components.length) % this.components.length;
-    this.navigateTo(prevIndex);
+  closeProject(): void {
+    this.selectedProject.set(null);
   }
 
-  goTo(index: number): void {
-    this.navigateTo(index);
+  copyHeroEmail(): void {
+    void this.clipboard.copyText(
+      'hero-email',
+      'zerbehnasrielias@gmail.com',
+      this.i18n.copy().contacts.copiedToast
+    );
   }
 
-  onDragStart(event: PointerEvent): void {
-    const target = event.target as HTMLElement;
-    if (target.closest('app-cat-mascot')) {
-      return;
-    }
-
-    const isTouch = event.pointerType === 'touch';
-    const isSmallScreen = typeof window !== 'undefined' && window.matchMedia('(max-width: 900px)').matches;
-    if (!isTouch || !isSmallScreen) {
-      this.dragging = false;
-      return;
-    }
-
-    this.dragging = true;
-    this.dragPointerType = event.pointerType;
-    this.dragStartX = event.clientX;
-    this.dragStartY = event.clientY;
-    this.dragCurrentX = event.clientX;
-    this.dragCurrentY = event.clientY;
-  }
-
-  onTouchStart(event: TouchEvent): void {
-    if (!this.isMobileViewport()) {
-      return;
-    }
-    const touch = event.changedTouches[0];
-    if (!touch) {
-      return;
-    }
-    this.dragging = true;
-    this.dragPointerType = 'touch';
-    this.dragStartX = touch.clientX;
-    this.dragStartY = touch.clientY;
-    this.dragCurrentX = touch.clientX;
-    this.dragCurrentY = touch.clientY;
-  }
-
-  onTouchMove(event: TouchEvent): void {
-    if (!this.dragging || this.dragPointerType !== 'touch') {
-      return;
-    }
-    const touch = event.changedTouches[0];
-    if (!touch) {
-      return;
-    }
-    this.dragCurrentX = touch.clientX;
-    this.dragCurrentY = touch.clientY;
-  }
-
-  onTouchEnd(event: TouchEvent): void {
-    if (!this.dragging || this.dragPointerType !== 'touch') {
-      return;
-    }
-    this.dragging = false;
-    const touch = event.changedTouches[0];
-    const endX = touch?.clientX ?? this.dragCurrentX;
-    const endY = touch?.clientY ?? this.dragCurrentY;
-    const deltaX = endX - this.dragStartX;
-    const deltaY = endY - this.dragStartY;
-    const absX = Math.abs(deltaX);
-    const absY = Math.abs(deltaY);
-    const isHorizontalSwipe = absX > 42 && absX > absY * 1.15;
-
-    if (!isHorizontalSwipe) {
-      return;
-    }
-
-    if (deltaX < 0) {
-      this.next();
-      return;
-    }
-    this.prev();
-  }
-
-  @HostListener('window:pointermove', ['$event'])
-  onWindowPointerMove(event: PointerEvent): void {
-    if (!this.dragging) return;
-    this.dragCurrentX = event.clientX;
-    this.dragCurrentY = event.clientY;
-  }
-
-  @HostListener('window:pointerup', ['$event'])
-  @HostListener('window:pointercancel', ['$event'])
-  onDragEnd(event: PointerEvent): void {
-    if (!this.dragging) {
-      return;
-    }
-    this.dragging = false;
-    if (this.dragPointerType !== 'touch') {
-      return;
-    }
-
-    const endX = event.clientX || this.dragCurrentX;
-    const endY = event.clientY || this.dragCurrentY;
-    const deltaX = endX - this.dragStartX;
-    const deltaY = endY - this.dragStartY;
-
-    const absX = Math.abs(deltaX);
-    const absY = Math.abs(deltaY);
-    const isHorizontalSwipe = absX > 42 && absX > absY * 1.15;
-
-    if (!isHorizontalSwipe) {
-      return;
-    }
-
-    if (deltaX < 0) {
-      this.next();
-      return;
-    }
-    this.prev();
-  }
-
-  private isMobileViewport(): boolean {
-    return typeof window !== 'undefined' && window.matchMedia('(max-width: 900px)').matches;
-  }
-
-  private navigateTo(targetIndex: number): void {
-    if (this.transitionLock || targetIndex === this.currentIndex || targetIndex < 0 || targetIndex >= this.components.length) {
-      return;
-    }
-
-    this.transitionLock = true;
-    this.transitionState = 'out';
-
-    setTimeout(() => {
-      this.currentIndex = targetIndex;
-      this.transitionState = 'in';
-
-      setTimeout(() => {
-        this.transitionState = 'idle';
-        this.transitionLock = false;
-      }, 360);
-    }, 260);
+  copyContact(id: string, value: string): void {
+    void this.clipboard.copyText(id, value, this.i18n.copy().contacts.copiedToast);
   }
 }
-

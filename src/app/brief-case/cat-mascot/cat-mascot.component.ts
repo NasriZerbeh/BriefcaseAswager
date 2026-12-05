@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, HostListener, Inject, OnDestroy, PLATFORM_ID } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostBinding, HostListener, Inject, Input, OnChanges, OnDestroy, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 
 type MascotPose = 'idle' | 'walk' | 'sit' | 'lay' | 'watch' | 'jump' | 'fall';
@@ -9,7 +9,15 @@ type MascotPose = 'idle' | 'walk' | 'sit' | 'lay' | 'watch' | 'jump' | 'fall';
   templateUrl: './cat-mascot.component.html',
   styleUrl: './cat-mascot.component.css'
 })
-export class CatMascotComponent implements AfterViewInit, OnDestroy {
+export class CatMascotComponent implements AfterViewInit, OnChanges, OnDestroy {
+  @Input() docked = false;
+  @Input() compact = false;
+
+  @HostBinding('class.is-docked')
+  get isDockedHost(): boolean {
+    return this.docked;
+  }
+
   mascotX = 32;
   mascotY = 32;
   pose: MascotPose = 'idle';
@@ -21,9 +29,18 @@ export class CatMascotComponent implements AfterViewInit, OnDestroy {
   meowOffsetY = 76;
 
   private isBrowser: boolean;
-  private mascotWidth = 108;
-  private mascotHeight = 72;
+  private prefersReducedMotion = false;
   private edgeMargin = 0;
+  private readonly devQuips = ['nya~', '-60% ms!', '.NET 8+ Ready', 'Redis HIT!', 'prrr~'];
+  private quipIndex = 0;
+
+  private get mascotWidth(): number {
+    return this.compact ? 66 : 108;
+  }
+
+  private get mascotHeight(): number {
+    return this.compact ? 44 : 72;
+  }
 
   private animationFrameId: number | null = null;
   private behaviorTimeoutId: ReturnType<typeof setTimeout> | null = null;
@@ -49,17 +66,41 @@ export class CatMascotComponent implements AfterViewInit, OnDestroy {
   private lastMouseX = 0;
   private lastMouseY = 0;
 
-  constructor(@Inject(PLATFORM_ID) platformId: object) {
+  constructor(
+    @Inject(PLATFORM_ID) platformId: object,
+    private readonly hostRef: ElementRef<HTMLElement>,
+    private readonly cdr: ChangeDetectorRef
+  ) {
     this.isBrowser = isPlatformBrowser(platformId);
+    if (this.isBrowser) {
+      this.prefersReducedMotion =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.mascotY = this.floorY;
+      if (this.prefersReducedMotion) {
+        this.pose = 'sit';
+      }
+    }
     this.updateSpriteRows();
+  }
+
+  ngOnChanges(): void {
+    if (!this.isBrowser) return;
+    queueMicrotask(() => {
+      this.syncToBounds();
+      this.cdr.markForCheck();
+    });
   }
 
   ngAfterViewInit(): void {
     if (!this.isBrowser) return;
 
-    this.mascotY = this.floorY;
-    this.startBehaviorLoop();
-    this.startAnimationLoop();
+    this.syncToBounds();
+    this.cdr.detectChanges();
+    if (!this.prefersReducedMotion) {
+      this.startBehaviorLoop();
+      this.startAnimationLoop();
+    }
   }
 
   ngOnDestroy(): void {
@@ -76,14 +117,50 @@ export class CatMascotComponent implements AfterViewInit, OnDestroy {
     if (!this.isBrowser) return;
 
     event.preventDefault();
+    this.triggerInteractiveQuip();
+
+    if (this.prefersReducedMotion) {
+      return;
+    }
+
     this.isDraggingMascot = true;
     this.pose = 'watch';
     this.velocityX = 0;
     this.velocityY = 0;
     this.isInAir = false;
 
-    this.dragOffsetX = event.clientX - this.mascotX;
-    this.dragOffsetY = event.clientY - this.mascotY;
+    const coords = this.toLocalCoords(event.clientX, event.clientY);
+    this.dragOffsetX = coords.x - this.mascotX;
+    this.dragOffsetY = coords.y - this.mascotY;
+  }
+
+  onMascotKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.triggerInteractiveQuip();
+    }
+  }
+
+  onMascotMouseEnter(): void {
+    if (!this.isBrowser || this.isDraggingMascot) return;
+    if (!this.meowText) {
+      this.triggerInteractiveQuip();
+    }
+  }
+
+  triggerInteractiveQuip(): void {
+    this.setMeowBubbleOffset();
+    this.meowText = this.devQuips[this.quipIndex % this.devQuips.length];
+    this.quipIndex += 1;
+    if (!this.prefersReducedMotion && !this.isInAir && this.floorY > 6) {
+      this.velocityY = -(this.docked ? 120 : 180);
+      this.isInAir = true;
+      this.pose = 'jump';
+    }
+    if (this.meowTimeoutId) clearTimeout(this.meowTimeoutId);
+    this.meowTimeoutId = setTimeout(() => {
+      this.meowText = '';
+    }, 1600);
   }
 
   @HostListener('window:pointermove', ['$event'])
@@ -95,8 +172,9 @@ export class CatMascotComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
-    this.mascotX = this.clamp(event.clientX - this.dragOffsetX, this.leftLimit, this.rightLimit);
-    this.mascotY = this.clamp(event.clientY - this.dragOffsetY, 0, this.floorY);
+    const coords = this.toLocalCoords(event.clientX, event.clientY);
+    this.mascotX = this.clamp(coords.x - this.dragOffsetX, this.leftLimit, this.rightLimit);
+    this.mascotY = this.clamp(coords.y - this.dragOffsetY, 0, this.floorY);
   }
 
   @HostListener('window:pointerup')
@@ -118,8 +196,7 @@ export class CatMascotComponent implements AfterViewInit, OnDestroy {
   onWindowResize(): void {
     if (!this.isBrowser) return;
 
-    this.mascotX = this.clamp(this.mascotX, this.leftLimit, this.rightLimit);
-    this.mascotY = Math.min(this.mascotY, this.floorY);
+    this.syncToBounds();
   }
 
   private startAnimationLoop(): void {
@@ -155,6 +232,7 @@ export class CatMascotComponent implements AfterViewInit, OnDestroy {
         this.pauseUntil = now + 900 + Math.random() * 900;
       }
     } else {
+      this.mascotY = this.floorY;
       if (now < this.pauseUntil) {
         this.velocityX = 0;
       } else {
@@ -206,12 +284,20 @@ export class CatMascotComponent implements AfterViewInit, OnDestroy {
           this.facingRight = dir > 0;
           this.pose = 'walk';
         } else {
-          const dir = Math.random() > 0.5 ? 1 : -1;
-          this.velocityX = (26 + Math.random() * 28) * dir;
-          this.velocityY = -(260 + Math.random() * 90);
-          this.facingRight = dir > 0;
-          this.isInAir = true;
-          this.pose = 'jump';
+          if (this.floorY <= 6) {
+            this.pose = 'walk';
+            const speed = 22 + Math.random() * 24;
+            const dir = Math.random() > 0.5 ? 1 : -1;
+            this.velocityX = speed * dir;
+            this.facingRight = dir > 0;
+          } else {
+            const dir = Math.random() > 0.5 ? 1 : -1;
+            this.velocityX = (26 + Math.random() * 28) * dir;
+            this.velocityY = -(this.docked ? 150 : 260 + Math.random() * 90);
+            this.facingRight = dir > 0;
+            this.isInAir = true;
+            this.pose = 'jump';
+          }
         }
       }
 
@@ -387,15 +473,16 @@ export class CatMascotComponent implements AfterViewInit, OnDestroy {
   }
 
   private reactToMouse(event: PointerEvent): void {
-    this.lastMouseX = event.clientX;
-    this.lastMouseY = event.clientY;
+    const coords = this.toLocalCoords(event.clientX, event.clientY);
+    this.lastMouseX = coords.x;
+    this.lastMouseY = coords.y;
 
     if (this.isInAir || this.isPlayingWithMouse || performance.now() < this.mouseReactionCooldownUntil) return;
 
     const centerX = this.mascotX + this.mascotWidth / 2;
     const centerY = this.mascotY + this.mascotHeight / 2;
-    const deltaX = event.clientX - centerX;
-    const deltaY = event.clientY - centerY;
+    const deltaX = coords.x - centerX;
+    const deltaY = coords.y - centerY;
     const distance = Math.hypot(deltaX, deltaY);
 
     if (distance > 92 || Math.abs(deltaY) > 72) return;
@@ -464,8 +551,12 @@ export class CatMascotComponent implements AfterViewInit, OnDestroy {
     const speed = this.clamp(Math.abs(deltaX) * 0.85, 18, maxSpeed);
 
     this.velocityX = speed * direction;
-    this.velocityY = -lift;
     this.facingRight = direction > 0;
+    if (this.floorY <= 6) {
+      this.pose = 'walk';
+      return;
+    }
+    this.velocityY = -(this.docked ? Math.min(lift, 145) : lift);
     this.isInAir = true;
     this.pose = 'jump';
   }
@@ -491,8 +582,32 @@ export class CatMascotComponent implements AfterViewInit, OnDestroy {
   }
 
   private setMeowBubbleOffset(): void {
-    this.meowOffsetX = 2 + Math.floor(Math.random() * 44);
+    if (this.docked) {
+      const spaceRight = this.viewportWidth - (this.mascotX + this.mascotWidth);
+      this.meowOffsetX = spaceRight >= 58 ? this.mascotWidth + 6 : Math.max(-this.mascotX + 4, -52);
+      this.meowOffsetY = 0;
+      return;
+    }
+    const rawX = 2 + Math.floor(Math.random() * 44);
+    const maxAllowedX = Math.max(0, this.viewportWidth - this.mascotX - 64);
+    this.meowOffsetX = Math.min(rawX, maxAllowedX);
     this.meowOffsetY = 66 + Math.floor(Math.random() * 28);
+  }
+
+  private syncToBounds(): void {
+    this.mascotX = this.clamp(this.mascotX, this.leftLimit, this.rightLimit);
+    this.mascotY = this.floorY;
+  }
+
+  private toLocalCoords(clientX: number, clientY: number): { x: number; y: number } {
+    if (!this.docked) {
+      return { x: clientX, y: clientY };
+    }
+    const rect = this.hostRef.nativeElement.getBoundingClientRect();
+    return {
+      x: clientX - rect.left,
+      y: clientY - rect.top
+    };
   }
 
   private clamp(value: number, min: number, max: number): number {
@@ -500,11 +615,21 @@ export class CatMascotComponent implements AfterViewInit, OnDestroy {
   }
 
   private get viewportWidth(): number {
-    return this.isBrowser ? window.innerWidth : 1280;
+    if (!this.isBrowser) return 1280;
+    if (this.docked) {
+      const width = this.hostRef.nativeElement.clientWidth;
+      return width > 0 ? width : 220;
+    }
+    return window.innerWidth;
   }
 
   private get viewportHeight(): number {
-    return this.isBrowser ? window.innerHeight : 720;
+    if (!this.isBrowser) return 720;
+    if (this.docked) {
+      const height = this.hostRef.nativeElement.clientHeight;
+      return height > 0 ? height : this.mascotHeight;
+    }
+    return window.innerHeight;
   }
 
   private get leftLimit(): number {
@@ -512,10 +637,10 @@ export class CatMascotComponent implements AfterViewInit, OnDestroy {
   }
 
   private get rightLimit(): number {
-    return this.viewportWidth - this.mascotWidth - this.edgeMargin;
+    return Math.max(this.leftLimit, this.viewportWidth - this.mascotWidth - this.edgeMargin);
   }
 
   private get floorY(): number {
-    return this.viewportHeight - this.mascotHeight - this.edgeMargin;
+    return Math.max(0, this.viewportHeight - this.mascotHeight - this.edgeMargin);
   }
 }

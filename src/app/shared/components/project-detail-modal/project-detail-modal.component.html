@@ -1,0 +1,78 @@
+@if (project) {
+  <div
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="project.title"
+    (click)="close()"
+  >
+    <article class="modal-sheet" (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <div class="modal-meta">
+          <span
+            class="ui-badge"
+            [class.ui-badge-emerald]="project.accentTone === 'emerald'"
+            [class.ui-badge-crimson]="project.accentTone === 'crimson'"
+            [class.ui-badge-amber]="project.accentTone === 'amber'"
+            [class.ui-badge-accent]="project.accentTone === 'cyan'"
+          >
+            {{ project.categoryLabel }}
+          </span>
+          <span class="modal-subtitle font-mono">{{ project.subtitle }}</span>
+        </div>
+
+        <button
+          type="button"
+          class="ui-btn ui-btn-ghost ui-btn-sm close-btn"
+          [attr.aria-label]="i18n.copy().projects.closeBtn"
+          (click)="close()"
+        >
+          <i class="pi pi-times" aria-hidden="true"></i>
+          <span>{{ i18n.copy().projects.closeBtn }}</span>
+        </button>
+      </header>
+
+      <div class="modal-body">
+        <h2 class="modal-title">{{ project.title }}</h2>
+        <p class="modal-desc">{{ project.description }}</p>
+
+        <div class="role-card">
+          <span class="role-label font-mono">{{ i18n.copy().projects.roleLabel }}</span>
+          <strong class="role-value">{{ project.role }}</strong>
+          <p class="role-context">{{ project.context }}</p>
+        </div>
+
+        <section class="highlights-section">
+          <h3 class="section-label font-mono">{{ i18n.copy().projects.highlightsTitle }}</h3>
+          <ul class="highlights-list">
+            <li *ngFor="let item of project.architectureHighlights">{{ item }}</li>
+          </ul>
+        </section>
+
+        <section class="stack-section">
+          <h3 class="section-label font-mono">{{ i18n.copy().projects.stackLabel }}</h3>
+          <div class="stack-tags">
+            <span class="ui-badge" *ngFor="let tech of project.stack">{{ tech }}</span>
+          </div>
+        </section>
+      </div>
+
+      <footer class="modal-footer">
+        <a
+          class="ui-btn"
+          [class.ui-btn-primary]="project.isLiveUrl"
+          [href]="project.primaryLinkUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <i class="pi" [ngClass]="project.isLiveUrl ? 'pi-external-link' : 'pi-github'" aria-hidden="true"></i>
+          <span>{{ project.primaryLinkLabel }}</span>
+        </a>
+
+        <button type="button" class="ui-btn ui-btn-ghost" (click)="close()">
+          {{ i18n.copy().projects.closeBtn }}
+        </button>
+      </footer>
+    </article>
+  </div>
+}
