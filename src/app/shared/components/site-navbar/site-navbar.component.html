@@ -2,7 +2,7 @@
   <div class="editorial-container navbar-inner">
     <a class="brand-mark" routerLink="/" (click)="closeMenu()">
       <span class="brand-dot" aria-hidden="true"></span>
-      <span>{{ i18n.copy().nav.brand }}</span>
+      <span>NZ<span class="brand-suffix"> // .NET</span></span>
     </a>
 
     @if (mode === 'editorial') {
@@ -45,6 +45,19 @@
         </button>
       </div>
 
+      <button
+        type="button"
+        class="ui-btn ui-btn-ghost ui-btn-sm cat-toggle-btn"
+        [class.is-sleeping]="catCompanion.isPaused()"
+        [attr.aria-pressed]="catCompanion.isPaused()"
+        [attr.aria-label]="catCompanion.isPaused() ? i18n.copy().nav.catWakeAria : i18n.copy().nav.catSleepAria"
+        [title]="catCompanion.isPaused() ? i18n.copy().nav.catWakeAria : i18n.copy().nav.catSleepAria"
+        (click)="toggleCat()"
+      >
+        <span class="cat-paw-icon" aria-hidden="true">{{ catCompanion.isPaused() ? '💤' : '🐾' }}</span>
+        <span class="cat-toggle-label">{{ i18n.copy().nav.catLabel }}</span>
+      </button>
+
       @if (mode === 'editorial') {
         <a class="ui-btn ui-btn-ghost ui-btn-sm desktop-only" routerLink="/projects">
           <i class="pi pi-folder-open" aria-hidden="true"></i>
@@ -52,7 +65,13 @@
         </a>
       }
 
-      <button type="button" class="ui-btn ui-btn-primary ui-btn-sm" (click)="cvModal.open(); closeMenu()">
+      <button
+        type="button"
+        class="ui-btn ui-btn-primary ui-btn-sm"
+        appCatTarget="nav-cv"
+        [catQuip]="i18n.copy().home.catQuips.cvButton"
+        (click)="cvModal.open(); closeMenu()"
+      >
         <i class="pi pi-file-pdf" aria-hidden="true"></i>
         <span>{{ i18n.copy().nav.cvCta }}</span>
       </button>

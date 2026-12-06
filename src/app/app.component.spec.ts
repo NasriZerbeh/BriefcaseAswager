@@ -22,4 +22,12 @@ describe('AppComponent', () => {
     const app = fixture.componentInstance;
     expect(app.title).toEqual('BriefcaseAswager');
   });
+
+  it('should mount global CatMascotComponent and CRT scanline overlay', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('app-cat-mascot')).toBeTruthy();
+    expect(el.querySelector('.crt-scanlines')).toBeTruthy();
+  });
 });

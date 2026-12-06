@@ -1,137 +1,286 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostBinding, HostListener, Inject, Input, OnChanges, OnDestroy, PLATFORM_ID } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  HostListener,
+  NgZone,
+  OnDestroy,
+  PLATFORM_ID,
+  ViewChild,
+  effect,
+  inject
+} from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-
-type MascotPose = 'idle' | 'walk' | 'sit' | 'lay' | 'watch' | 'jump' | 'fall';
+import {
+  CAT_PHYSICS,
+  CatCompanionService,
+  CatPose
+} from '../../core/cat/cat-companion.service';
+import { PortfolioI18nService } from '../../core/i18n/portfolio-i18n.service';
 
 @Component({
   selector: 'app-cat-mascot',
+  standalone: true,
   imports: [CommonModule],
   templateUrl: './cat-mascot.component.html',
   styleUrl: './cat-mascot.component.css'
 })
-export class CatMascotComponent implements AfterViewInit, OnChanges, OnDestroy {
-  @Input() docked = false;
-  @Input() compact = false;
+export class CatMascotComponent implements AfterViewInit, OnDestroy {
+  @ViewChild('mascotEl') private mascotEl?: ElementRef<HTMLElement>;
 
-  @HostBinding('class.is-docked')
-  get isDockedHost(): boolean {
-    return this.docked;
-  }
+  readonly catCompanion = inject(CatCompanionService);
+  private readonly i18n = inject(PortfolioI18nService);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly ngZone = inject(NgZone);
 
-  mascotX = 32;
-  mascotY = 32;
-  pose: MascotPose = 'idle';
-  facingRight = true;
-  isDraggingMascot = false;
   spriteRows: string[] = [];
   meowText = '';
-  meowOffsetX = 14;
-  meowOffsetY = 76;
+  meowDurationMs = 1600;
+  miniEmoteText = '';
+  miniEmoteTone: 'cyan' | 'amber' = 'cyan';
+  bubbleAbove = true;
+  bubbleAlign: 'left' | 'center' | 'right' = 'center';
+  sparkles: { id: number; glyph: '✦' | '♥'; tone: 'cyan' | 'crimson' }[] = [];
 
-  private isBrowser: boolean;
-  private prefersReducedMotion = false;
-  private edgeMargin = 0;
-  private readonly devQuips = ['nya~', '-60% ms!', '.NET 8+ Ready', 'Redis HIT!', 'prrr~'];
-  private quipIndex = 0;
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
+  private readonly spriteCache = new Map<string, string[]>();
 
-  private get mascotWidth(): number {
-    return this.compact ? 66 : 108;
-  }
-
-  private get mascotHeight(): number {
-    return this.compact ? 44 : 72;
-  }
+  private static readonly DRAG_THRESHOLD_PX = 6;
+  private static readonly BUBBLE_FLIP_Y_PX = 145;
 
   private animationFrameId: number | null = null;
-  private behaviorTimeoutId: ReturnType<typeof setTimeout> | null = null;
-  private lastFrameTime = 0;
-  private frameTimer = 0;
-  private spriteFrameIndex = 0;
-
-  private velocityX = 0;
-  private velocityY = 0;
-  private gravity = 1300;
-
-  private isInAir = false;
-  private pauseUntil = 0;
-
+  private meowTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private miniEmoteTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private readonly sparkleTimers = new Set<ReturnType<typeof setTimeout>>();
   private dragOffsetX = 0;
   private dragOffsetY = 0;
-  private mouseReactionCooldownUntil = 0;
-  private isPlayingWithMouse = false;
-  private playIntervalId: ReturnType<typeof setInterval> | null = null;
-  private playTimeoutId: ReturnType<typeof setTimeout> | null = null;
-  private meowTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private pendingPointerStart: { x: number; y: number } | null = null;
+  private lastPointerHandledAt = 0;
   private purrCooldownUntil = 0;
-  private lastMouseX = 0;
-  private lastMouseY = 0;
+  private quipIndex = 0;
+  private sparkleSeq = 0;
+  private lastHandledTargetSeq = 0;
+  private lastHandledActionSeq = 0;
+  private lastHandledLandingSeq = 0;
+  private lastHandledPetEmoteSeq = 0;
+  private lastRenderedSpriteKey = '';
+  private lastRenderedFacing: 1 | -1 = -1;
+  private lastRenderedBubbleAlign: 'left' | 'center' | 'right' = 'center';
+  private lastRenderedBubbleAbove = true;
+  private viewInitialized = false;
 
-  constructor(
-    @Inject(PLATFORM_ID) platformId: object,
-    private readonly hostRef: ElementRef<HTMLElement>,
-    private readonly cdr: ChangeDetectorRef
-  ) {
-    this.isBrowser = isPlatformBrowser(platformId);
-    if (this.isBrowser) {
-      this.prefersReducedMotion =
-        typeof window.matchMedia === 'function' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      this.mascotY = this.floorY;
-      if (this.prefersReducedMotion) {
-        this.pose = 'sit';
+  constructor() {
+    this.syncSpriteIfNeeded();
+
+    effect(() => {
+      const paused = this.catCompanion.isPaused();
+      if (!this.isBrowser || !this.viewInitialized) {
+        return;
       }
-    }
-    this.updateSpriteRows();
-  }
+      if (paused) {
+        this.miniEmoteText = '';
+        this.stopAnimationLoop();
+        this.syncDomTransform();
+        this.syncSpriteIfNeeded();
+        this.updateBubblePlacement();
+      } else {
+        this.syncDomTransform();
+        this.syncSpriteIfNeeded();
+        this.updateBubblePlacement();
+        this.startAnimationLoopIfActive();
+      }
+      this.cdr.markForCheck();
+    });
 
-  ngOnChanges(): void {
-    if (!this.isBrowser) return;
-    queueMicrotask(() => {
-      this.syncToBounds();
+    effect(() => {
+      const reduced = this.catCompanion.isReducedMotion();
+      if (!this.isBrowser || !this.viewInitialized) {
+        return;
+      }
+      if (reduced) {
+        this.miniEmoteText = '';
+        this.stopAnimationLoop();
+        this.syncDomTransform();
+        this.syncSpriteIfNeeded();
+      } else {
+        this.startAnimationLoopIfActive();
+      }
+      this.cdr.markForCheck();
+    });
+
+    effect(() => {
+      const cmd = this.catCompanion.targetCommand();
+      if (!this.isBrowser || !cmd || cmd.seq === this.lastHandledTargetSeq) {
+        return;
+      }
+      this.lastHandledTargetSeq = cmd.seq;
+      if (this.catCompanion.isPaused() || this.isDraggingMascot) {
+        return;
+      }
+      if (cmd.quip) {
+        this.showSpeech(cmd.quip, 2400);
+      }
+      this.cdr.markForCheck();
+    });
+
+    effect(() => {
+      const ev = this.catCompanion.actionEvent();
+      if (!this.isBrowser || !ev || ev.seq === this.lastHandledActionSeq) {
+        return;
+      }
+      this.lastHandledActionSeq = ev.seq;
+      if (ev.quip) {
+        this.showSpeech(ev.quip, 1700);
+      }
+      if (ev.jump && !this.catCompanion.isPaused() && !this.catCompanion.isReducedMotion()) {
+        this.catCompanion.hop(210);
+      }
+      this.syncSpriteIfNeeded();
+      this.cdr.markForCheck();
+    });
+
+    effect(() => {
+      const landing = this.catCompanion.landingEvent();
+      if (!this.isBrowser || !landing || landing.seq === this.lastHandledLandingSeq) {
+        return;
+      }
+      this.lastHandledLandingSeq = landing.seq;
+      if (!this.catCompanion.isPaused() && !this.catCompanion.isReducedMotion()) {
+        this.emitSparkle('✦', 'cyan');
+        this.cdr.markForCheck();
+      }
+    });
+
+    effect(() => {
+      const emote = this.catCompanion.petEmote();
+      if (!this.isBrowser || !emote || emote.seq === this.lastHandledPetEmoteSeq) {
+        return;
+      }
+      this.lastHandledPetEmoteSeq = emote.seq;
+      if (this.catCompanion.isPaused() || this.catCompanion.isReducedMotion() || this.isDraggingMascot) {
+        return;
+      }
+      if (emote.kind === 'groom') {
+        this.showMiniEmote(this.i18n.lang() === 'es' ? '*se lame*' : '*lick lick*', 'cyan', 1500);
+      } else if (emote.kind === 'tumble') {
+        this.showMiniEmote(this.i18n.lang() === 'es' ? '¡ups!' : 'oops!', 'amber', 1000);
+      }
+      this.syncSpriteIfNeeded();
       this.cdr.markForCheck();
     });
   }
 
+  get mascotX(): number {
+    return this.catCompanion.physics.x;
+  }
+
+  get mascotY(): number {
+    return this.catCompanion.physics.y;
+  }
+
+  get pose(): CatPose {
+    return this.catCompanion.physics.pose;
+  }
+
+  get facingRight(): boolean {
+    return this.catCompanion.physics.facing === 1;
+  }
+
+  get isDraggingMascot(): boolean {
+    return this.catCompanion.physics.isDragging;
+  }
+
+  get isPerched(): boolean {
+    return this.catCompanion.physics.perchedTargetId !== null;
+  }
+
+  get isOnFloor(): boolean {
+    return this.catCompanion.physics.isOnFloor;
+  }
+
+  get squashScaleY(): number {
+    return this.catCompanion.physics.squashScaleY;
+  }
+
+  get mascotTransform(): string {
+    const p = this.catCompanion.physics;
+    return `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
+  }
+
+  get mascotAriaLabel(): string {
+    return this.i18n.lang() === 'es'
+      ? 'Nya-Bot, gato interactivo del portafolio. Haz clic para interactuar o arrastra.'
+      : 'Nya-Bot, interactive pixel cat companion. Click to pet or drag.';
+  }
+
   ngAfterViewInit(): void {
-    if (!this.isBrowser) return;
-
-    this.syncToBounds();
-    this.cdr.detectChanges();
-    if (!this.prefersReducedMotion) {
-      this.startBehaviorLoop();
-      this.startAnimationLoop();
-    }
-  }
-
-  ngOnDestroy(): void {
-    if (!this.isBrowser) return;
-
-    if (this.animationFrameId !== null) cancelAnimationFrame(this.animationFrameId);
-    if (this.behaviorTimeoutId) clearTimeout(this.behaviorTimeoutId);
-    if (this.playIntervalId) clearInterval(this.playIntervalId);
-    if (this.playTimeoutId) clearTimeout(this.playTimeoutId);
-    if (this.meowTimeoutId) clearTimeout(this.meowTimeoutId);
-  }
-
-  onMascotPointerDown(event: PointerEvent): void {
-    if (!this.isBrowser) return;
-
-    event.preventDefault();
-    this.triggerInteractiveQuip();
-
-    if (this.prefersReducedMotion) {
+    if (!this.isBrowser) {
       return;
     }
 
-    this.isDraggingMascot = true;
-    this.pose = 'watch';
-    this.velocityX = 0;
-    this.velocityY = 0;
-    this.isInAir = false;
+    this.viewInitialized = true;
+    this.catCompanion.setViewport(window.innerWidth, window.innerHeight);
+    this.updateBubblePlacement();
+    this.syncSpriteIfNeeded();
+    this.syncDomTransform();
+    this.cdr.detectChanges();
 
-    const coords = this.toLocalCoords(event.clientX, event.clientY);
-    this.dragOffsetX = coords.x - this.mascotX;
-    this.dragOffsetY = coords.y - this.mascotY;
+    this.startAnimationLoopIfActive();
+  }
+
+  ngOnDestroy(): void {
+    if (!this.isBrowser) {
+      return;
+    }
+    this.stopAnimationLoop();
+    if (this.meowTimeoutId) {
+      clearTimeout(this.meowTimeoutId);
+      this.meowTimeoutId = null;
+    }
+    if (this.miniEmoteTimeoutId) {
+      clearTimeout(this.miniEmoteTimeoutId);
+      this.miniEmoteTimeoutId = null;
+    }
+    for (const timer of this.sparkleTimers) {
+      clearTimeout(timer);
+    }
+    this.sparkleTimers.clear();
+  }
+
+  onMascotPointerDown(event: PointerEvent): void {
+    if (!this.isBrowser || event.button > 0) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (this.catCompanion.isPaused() || this.catCompanion.isReducedMotion()) {
+      this.lastPointerHandledAt = performance.now();
+      this.triggerInteractiveQuip();
+      return;
+    }
+
+    const p = this.catCompanion.physics;
+    this.dragOffsetX = event.clientX - p.x;
+    this.dragOffsetY = event.clientY - p.y;
+    // Defer beginDrag until pointer moves past DRAG_THRESHOLD_PX so taps trigger a hop instead of cancelling vy.
+    this.pendingPointerStart = { x: event.clientX, y: event.clientY };
+  }
+
+  onMascotClick(event: MouseEvent): void {
+    if (!this.isBrowser) {
+      return;
+    }
+    event.stopPropagation();
+    if (performance.now() - this.lastPointerHandledAt < 50) {
+      return;
+    }
+    this.triggerInteractiveQuip();
+    this.syncDomTransform();
+    this.cdr.markForCheck();
   }
 
   onMascotKeydown(event: KeyboardEvent): void {
@@ -142,235 +291,404 @@ export class CatMascotComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   onMascotMouseEnter(): void {
-    if (!this.isBrowser || this.isDraggingMascot) return;
+    if (!this.isBrowser || this.isDraggingMascot || this.catCompanion.isPaused()) {
+      return;
+    }
     if (!this.meowText) {
-      this.triggerInteractiveQuip();
+      this.sayPurr();
     }
   }
 
   triggerInteractiveQuip(): void {
-    this.setMeowBubbleOffset();
-    this.meowText = this.devQuips[this.quipIndex % this.devQuips.length];
+    const quips =
+      this.i18n.lang() === 'es'
+        ? ['prrr~ ¡Hola!', '-60% ms con Redis!', '.NET 8+ Ready!', 'nya~ ¡Acariciame!', 'SignalR Live!']
+        : ['prrr~ Hello!', '-60% ms via Redis!', '.NET 8+ Ready!', 'nya~ Pet me!', 'SignalR Live!'];
+
+    const text = this.catCompanion.isPaused() ? 'zzz...' : quips[this.quipIndex % quips.length];
     this.quipIndex += 1;
-    if (!this.prefersReducedMotion && !this.isInAir && this.floorY > 6) {
-      this.velocityY = -(this.docked ? 120 : 180);
-      this.isInAir = true;
-      this.pose = 'jump';
+    this.showSpeech(text, 1600);
+
+    if (!this.catCompanion.isPaused() && !this.catCompanion.isReducedMotion()) {
+      this.emitSparkle('♥', 'crimson');
+      this.catCompanion.hop(CAT_PHYSICS.TAP_HOP_SPEED);
+      this.syncSpriteIfNeeded();
     }
-    if (this.meowTimeoutId) clearTimeout(this.meowTimeoutId);
-    this.meowTimeoutId = setTimeout(() => {
-      this.meowText = '';
-    }, 1600);
+  }
+
+  @HostListener('document:visibilitychange')
+  onVisibilityChange(): void {
+    if (!this.isBrowser) {
+      return;
+    }
+    this.catCompanion.resetFrameClock();
   }
 
   @HostListener('window:pointermove', ['$event'])
   onWindowPointerMove(event: PointerEvent): void {
-    if (!this.isBrowser) return;
-
-    if (!this.isDraggingMascot) {
-      this.reactToMouse(event);
+    if (!this.isBrowser || this.catCompanion.isPaused() || this.catCompanion.isReducedMotion()) {
       return;
     }
 
-    const coords = this.toLocalCoords(event.clientX, event.clientY);
-    this.mascotX = this.clamp(coords.x - this.dragOffsetX, this.leftLimit, this.rightLimit);
-    this.mascotY = this.clamp(coords.y - this.dragOffsetY, 0, this.floorY);
+    if (!this.isDraggingMascot && this.pendingPointerStart) {
+      const moved = Math.hypot(
+        event.clientX - this.pendingPointerStart.x,
+        event.clientY - this.pendingPointerStart.y
+      );
+      if (moved < CatMascotComponent.DRAG_THRESHOLD_PX) {
+        return;
+      }
+      this.pendingPointerStart = null;
+      this.catCompanion.beginDrag();
+      this.syncSpriteIfNeeded();
+      this.cdr.markForCheck();
+    }
+
+    if (this.isDraggingMascot) {
+      this.catCompanion.moveDrag(event.clientX - this.dragOffsetX, event.clientY - this.dragOffsetY);
+      this.updateBubblePlacement();
+      this.syncDomTransform();
+      return;
+    }
+
+    this.reactCalmlyToCursor(event);
   }
 
   @HostListener('window:pointerup')
   onWindowPointerUp(): void {
-    if (!this.isBrowser || !this.isDraggingMascot) return;
+    if (!this.isBrowser) {
+      return;
+    }
 
-    this.isDraggingMascot = false;
-    this.velocityY = this.mascotY < this.floorY ? 90 : 0;
-    this.isInAir = this.mascotY < this.floorY;
-    this.pose = this.isInAir ? 'fall' : 'sit';
+    if (this.isDraggingMascot) {
+      this.pendingPointerStart = null;
+      this.lastPointerHandledAt = performance.now();
+      this.catCompanion.endDrag();
+      this.catCompanion.resetFrameClock();
+      this.syncSpriteIfNeeded();
+      this.syncDomTransform();
+      this.cdr.markForCheck();
+      return;
+    }
 
-    if (!this.isInAir) {
-      this.pose = 'sit';
-      this.pauseUntil = performance.now() + 700;
+    if (this.pendingPointerStart) {
+      this.pendingPointerStart = null;
+      this.lastPointerHandledAt = performance.now();
+      this.triggerInteractiveQuip();
+      this.syncDomTransform();
+      this.cdr.markForCheck();
+    }
+  }
+
+  @HostListener('window:pointercancel')
+  onWindowPointerCancel(): void {
+    if (!this.isBrowser) {
+      return;
+    }
+    this.pendingPointerStart = null;
+    if (this.isDraggingMascot) {
+      this.catCompanion.endDrag();
+      this.catCompanion.resetFrameClock();
+      this.syncSpriteIfNeeded();
+      this.syncDomTransform();
+      this.cdr.markForCheck();
     }
   }
 
   @HostListener('window:resize')
   onWindowResize(): void {
-    if (!this.isBrowser) return;
-
-    this.syncToBounds();
+    if (!this.isBrowser) {
+      return;
+    }
+    this.catCompanion.setViewport(window.innerWidth, window.innerHeight);
+    this.updateBubblePlacement();
+    this.syncDomTransform();
+    this.cdr.markForCheck();
   }
 
-  private startAnimationLoop(): void {
-    const tick = (time: number): void => {
-      if (!this.lastFrameTime) this.lastFrameTime = time;
-      const dt = Math.min(0.05, (time - this.lastFrameTime) / 1000);
-      this.lastFrameTime = time;
+  private startAnimationLoopIfActive(): void {
+    if (
+      this.animationFrameId !== null ||
+      this.catCompanion.isPaused() ||
+      this.catCompanion.isReducedMotion()
+    ) {
+      return;
+    }
 
-      if (!this.isDraggingMascot) {
-        this.simulatePhysics(dt, time);
-      }
-      this.animateSprite(dt);
-      this.updateSpriteRows();
+    this.catCompanion.resetFrameClock();
+
+    this.ngZone.runOutsideAngular(() => {
+      const tick = (time: number): void => {
+        if (this.catCompanion.isPaused() || this.catCompanion.isReducedMotion()) {
+          this.animationFrameId = null;
+          return;
+        }
+
+        this.catCompanion.tick(time);
+        this.syncDomTransform();
+
+        const spriteChanged = this.syncSpriteIfNeeded();
+        const bubbleChanged = this.updateBubblePlacement();
+        const facingChanged = this.catCompanion.physics.facing !== this.lastRenderedFacing;
+
+        if (spriteChanged || bubbleChanged || facingChanged) {
+          this.lastRenderedFacing = this.catCompanion.physics.facing;
+          this.ngZone.run(() => {
+            this.cdr.detectChanges();
+          });
+        }
+
+        this.animationFrameId = requestAnimationFrame(tick);
+      };
 
       this.animationFrameId = requestAnimationFrame(tick);
-    };
-
-    this.animationFrameId = requestAnimationFrame(tick);
+    });
   }
 
-  private simulatePhysics(dt: number, now: number): void {
-    if (this.isInAir) {
-      this.velocityY += this.gravity * dt;
-      this.mascotY += this.velocityY * dt;
-      this.mascotX += this.velocityX * dt;
-      this.pose = this.velocityY < 0 ? 'jump' : 'fall';
+  private stopAnimationLoop(): void {
+    if (this.animationFrameId !== null) {
+      cancelAnimationFrame(this.animationFrameId);
+      this.animationFrameId = null;
+    }
+    this.catCompanion.resetFrameClock();
+  }
 
-      if (this.mascotY >= this.floorY) {
-        this.mascotY = this.floorY;
-        this.velocityY = 0;
-        this.isInAir = false;
-        this.pose = 'sit';
-        this.pauseUntil = now + 900 + Math.random() * 900;
-      }
-    } else {
-      this.mascotY = this.floorY;
-      if (now < this.pauseUntil) {
-        this.velocityX = 0;
-      } else {
-        this.mascotX += this.velocityX * dt;
-      }
+  private syncDomTransform(): void {
+    const el = this.mascotEl?.nativeElement;
+    if (!el) {
+      return;
+    }
+    const p = this.catCompanion.physics;
+    const drop = Math.max(0, p.shadowDropPx);
+    const shadowScale = Math.max(0.45, 1 - drop / 280);
+    const shadowOpacity = Math.max(0.14, 0.46 - drop / 360);
+    el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
+    el.style.setProperty('--squash-y', p.squashScaleY.toFixed(4));
+    el.style.setProperty('--shadow-drop', `${drop.toFixed(1)}px`);
+    el.style.setProperty('--shadow-scale', shadowScale.toFixed(3));
+    el.style.setProperty('--shadow-opacity', shadowOpacity.toFixed(3));
+  }
+
+  private reactCalmlyToCursor(event: PointerEvent): void {
+    const p = this.catCompanion.physics;
+    if (p.isAirborne) {
+      return;
     }
 
-    if (this.mascotX <= this.leftLimit) {
-      this.mascotX = this.leftLimit;
-      this.velocityX = Math.abs(this.velocityX);
-      this.facingRight = true;
-    } else if (this.mascotX >= this.rightLimit) {
-      this.mascotX = this.rightLimit;
-      this.velocityX = -Math.abs(this.velocityX);
-      this.facingRight = false;
+    const centerX = p.x + this.catCompanion.catWidth / 2;
+    const centerY = p.y + this.catCompanion.catHeight / 2;
+    const deltaX = event.clientX - centerX;
+    const deltaY = event.clientY - centerY;
+    const distance = Math.hypot(deltaX, deltaY);
+
+    if (distance > 96 || Math.abs(deltaY) > 76) {
+      return;
     }
 
-    if (!this.isInAir && now >= this.pauseUntil) {
-      this.pose = Math.abs(this.velocityX) > 10 ? 'walk' : 'idle';
+    this.catCompanion.acknowledgeCursorNear(event.clientX);
+    const now = performance.now();
+    if (
+      (p.pose === 'sit' ||
+        p.pose === 'idle' ||
+        p.pose === 'sleep' ||
+        p.pose === 'lay' ||
+        p.pose === 'watch' ||
+        p.pose === 'groom' ||
+        p.pose === 'stretch') &&
+      now > this.purrCooldownUntil &&
+      !this.meowText
+    ) {
+      this.purrCooldownUntil = now + 4500;
+      this.sayPurr();
     }
   }
 
-  private startBehaviorLoop(): void {
-    const choose = (): void => {
-      if (!this.isDraggingMascot && !this.isInAir && !this.isPlayingWithMouse) {
-        const r = Math.random();
-        if (this.pose === 'lay' || this.pose === 'sit') {
-          if (Math.random() < 0.45) this.sayPurr();
-        } else if (Math.random() < 0.32) {
-          this.sayMeow();
+  private sayPurr(): void {
+    const sounds = ['prrr~', 'mrrr~', 'brrrp~'];
+    this.showSpeech(sounds[Math.floor(Math.random() * sounds.length)], 1400);
+  }
+
+  private showSpeech(text: string, durationMs: number): void {
+    this.updateBubblePlacement();
+    this.meowDurationMs = durationMs;
+    this.meowText = text;
+    if (this.meowTimeoutId) {
+      clearTimeout(this.meowTimeoutId);
+    }
+    this.meowTimeoutId = setTimeout(() => {
+      this.meowText = '';
+      this.cdr.markForCheck();
+    }, durationMs);
+  }
+
+  private showMiniEmote(text: string, tone: 'cyan' | 'amber', durationMs: number): void {
+    this.miniEmoteText = text;
+    this.miniEmoteTone = tone;
+    if (this.miniEmoteTimeoutId) {
+      clearTimeout(this.miniEmoteTimeoutId);
+    }
+    this.miniEmoteTimeoutId = setTimeout(() => {
+      this.miniEmoteText = '';
+      this.cdr.markForCheck();
+    }, durationMs);
+  }
+
+  private emitSparkle(glyph: '✦' | '♥', tone: 'cyan' | 'crimson'): void {
+    this.sparkleSeq += 1;
+    const id = this.sparkleSeq;
+    this.sparkles = [...this.sparkles.slice(-1), { id, glyph, tone }];
+    const timer = setTimeout(() => {
+      this.sparkleTimers.delete(timer);
+      this.sparkles = this.sparkles.filter((item) => item.id !== id);
+      this.cdr.markForCheck();
+    }, 760);
+    this.sparkleTimers.add(timer);
+  }
+
+  private updateBubblePlacement(): boolean {
+    const p = this.catCompanion.physics;
+    const vw = this.viewportWidth;
+    const catCenterX = p.x + this.catCompanion.catWidth / 2;
+    const maxBubbleWidth = Math.min(265, Math.max(140, vw - 24));
+    const halfBubble = maxBubbleWidth / 2;
+
+    const nextAbove = p.y >= CatMascotComponent.BUBBLE_FLIP_Y_PX;
+    let nextAlign: 'left' | 'center' | 'right' = 'center';
+    if (catCenterX - halfBubble < 12) {
+      nextAlign = 'left';
+    } else if (catCenterX + halfBubble > vw - 12) {
+      nextAlign = 'right';
+    }
+
+    const changed =
+      nextAbove !== this.lastRenderedBubbleAbove || nextAlign !== this.lastRenderedBubbleAlign;
+    this.bubbleAbove = nextAbove;
+    this.bubbleAlign = nextAlign;
+    this.lastRenderedBubbleAbove = nextAbove;
+    this.lastRenderedBubbleAlign = nextAlign;
+    return changed;
+  }
+
+  private syncSpriteIfNeeded(): boolean {
+    const p = this.catCompanion.physics;
+    const frame = p.pose === 'walk' ? p.walkFrame : p.idleFrame;
+    const key = `${p.pose}:${frame}`;
+    if (key === this.lastRenderedSpriteKey) {
+      return false;
+    }
+    this.lastRenderedSpriteKey = key;
+    let cached = this.spriteCache.get(key);
+    if (!cached) {
+      cached = this.buildSprite(p.pose, frame);
+      this.spriteCache.set(key, cached);
+    }
+    this.spriteRows = cached;
+    return true;
+  }
+
+  private paintRect(
+    canvas: string[][],
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    value = 'K'
+  ): void {
+    for (let yy = y; yy < y + h; yy++) {
+      for (let xx = x; xx < x + w; xx++) {
+        if (xx >= 0 && xx < 96 && yy >= 0 && yy < 64) {
+          canvas[yy][xx] = value;
         }
-
-        if (r < 0.34) {
-          this.pose = 'idle';
-          this.velocityX = 0;
-          this.pauseUntil = performance.now() + 2600 + Math.random() * 3200;
-        } else if (r < 0.5) {
-          this.pose = 'sit';
-          this.velocityX = 0;
-          this.pauseUntil = performance.now() + 3400 + Math.random() * 3600;
-        } else if (r < 0.62) {
-          this.pose = 'lay';
-          this.velocityX = 0;
-          this.pauseUntil = performance.now() + 4200 + Math.random() * 4200;
-        } else if (r < 0.93) {
-          const speed = 24 + Math.random() * 30;
-          const dir = Math.random() > 0.5 ? 1 : -1;
-          this.velocityX = speed * dir;
-          this.facingRight = dir > 0;
-          this.pose = 'walk';
-        } else {
-          if (this.floorY <= 6) {
-            this.pose = 'walk';
-            const speed = 22 + Math.random() * 24;
-            const dir = Math.random() > 0.5 ? 1 : -1;
-            this.velocityX = speed * dir;
-            this.facingRight = dir > 0;
-          } else {
-            const dir = Math.random() > 0.5 ? 1 : -1;
-            this.velocityX = (26 + Math.random() * 28) * dir;
-            this.velocityY = -(this.docked ? 150 : 260 + Math.random() * 90);
-            this.facingRight = dir > 0;
-            this.isInAir = true;
-            this.pose = 'jump';
-          }
-        }
       }
-
-      const nextMs = 1700 + Math.floor(Math.random() * 2200);
-      this.behaviorTimeoutId = setTimeout(choose, nextMs);
-    };
-
-    this.behaviorTimeoutId = setTimeout(choose, 900);
+    }
   }
 
-  private animateSprite(dt: number): void {
-    this.frameTimer += dt;
-    const frameDuration = this.pose === 'walk' ? 0.3 : this.pose === 'idle' ? 2.4 : this.pose === 'watch' ? 1 : 0.8;
-
-    if (this.frameTimer < frameDuration) return;
-
-    this.frameTimer = 0;
-    const frameCount = this.pose === 'walk' || this.pose === 'watch' || this.pose === 'idle' ? 2 : 1;
-    this.spriteFrameIndex = (this.spriteFrameIndex + 1) % frameCount;
-    this.updateSpriteRows();
-  }
-
-  private updateSpriteRows(): void {
-    this.spriteRows = this.buildSprite(this.pose, this.spriteFrameIndex);
-  }
-
-  private buildSprite(pose: MascotPose, frame: number): string[] {
+  private buildSprite(pose: CatPose, frame: number): string[] {
     const canvas = Array.from({ length: 64 }, () => Array.from({ length: 96 }, () => '.'));
-    const px = (x: number, y: number, value = 'K'): void => {
-      if (x >= 0 && x < 96 && y >= 0 && y < 64) {
-        canvas[y][x] = value;
-      }
-    };
-    const rect = (x: number, y: number, w: number, h: number, value = 'K'): void => {
-      for (let yy = y; yy < y + h; yy++) {
-        for (let xx = x; xx < x + w; xx++) {
-          px(xx, yy, value);
-        }
-      }
-    };
+    const rect = (x: number, y: number, w: number, h: number, value = 'K'): void =>
+      this.paintRect(canvas, x, y, w, h, value);
 
-    const bob = pose === 'walk' && frame === 1 ? -1 : 0;
-    const y = bob;
-
-    if (pose === 'lay') {
-      this.drawTail(canvas, 11, 39, -1, true);
-      this.drawBody(canvas, 25, 43, true);
-      this.drawHead(canvas, 62, 35, true);
+    if (pose === 'sleep' || pose === 'lay') {
+      const breathe = frame === 2 ? 1 : 0;
+      this.drawTail(canvas, 11, 39 + breathe, frame === 1 ? -1 : 0, true);
+      this.drawBody(canvas, 25, 43 + breathe, true);
+      this.drawHead(canvas, 62, 35 + breathe, true);
       rect(29, 55, 34, 2, 'K');
-      return canvas.map(row => row.join(''));
+      return canvas.map((row) => row.join(''));
     }
 
     if (pose === 'sit') {
-      this.drawSittingCat(canvas);
-      return canvas.map(row => row.join(''));
+      this.drawSittingCat(canvas, frame);
+      return canvas.map((row) => row.join(''));
     }
 
-    const tailLift = pose === 'walk' && frame === 1 ? -1 : pose === 'fall' ? -2 : 0;
-    const headY = pose === 'jump' ? y - 1 : pose === 'fall' ? y + 1 : y;
+    if (pose === 'groom') {
+      this.drawGroomingCat(canvas, frame);
+      return canvas.map((row) => row.join(''));
+    }
+
+    if (pose === 'stretch') {
+      this.drawStretchingCat(canvas, frame);
+      return canvas.map((row) => row.join(''));
+    }
+
+    if (pose === 'crouch') {
+      this.drawCrouchingCat(canvas, frame);
+      return canvas.map((row) => row.join(''));
+    }
+
+    if (pose === 'tumble') {
+      this.drawTumblingCat(canvas, frame);
+      return canvas.map((row) => row.join(''));
+    }
+
+    const walkBob = pose === 'walk' && (frame === 1 || frame === 3) ? -1 : 0;
+    const idleBreathe = pose === 'idle' && frame === 2 ? 1 : 0;
+    const jumpStretch = pose === 'jump' ? -2 : pose === 'fall' ? 1 : 0;
+    const y = walkBob + idleBreathe + jumpStretch;
+
+    let tailLift = 0;
+    if (pose === 'walk') {
+      tailLift = frame === 1 ? -1 : frame === 3 ? 1 : 0;
+    } else if (pose === 'jump') {
+      tailLift = 2;
+    } else if (pose === 'fall') {
+      tailLift = -3;
+    } else if (pose === 'idle') {
+      tailLift = frame === 1 ? -1 : frame === 2 ? 1 : 0;
+    }
+
+    const headY = pose === 'jump' ? y - 2 : pose === 'fall' ? y + 1 : y;
+    const looking = pose === 'watch' || (pose === 'idle' && frame === 1);
+    const blinking = pose === 'idle' && frame === 3;
+    const earTwitch = pose === 'idle' && frame === 1;
+
     this.drawTail(canvas, 10, 37 + y, tailLift);
     this.drawBody(canvas, 24, 36 + y, false);
-    this.drawHead(canvas, 60, 25 + headY, false, (pose === 'watch' || pose === 'idle') && frame === 1);
+    this.drawHead(
+      canvas,
+      60,
+      25 + headY,
+      blinking,
+      looking,
+      pose === 'jump' || earTwitch,
+      pose === 'fall'
+    );
 
-    if (pose === 'jump' || pose === 'fall') {
-      rect(31, 54 + y, 8, 3, 'K');
-      rect(50, 54 + y, 8, 3, 'K');
-      rect(33, 54 + y, 4, 2, 'W');
-      rect(52, 54 + y, 4, 2, 'W');
-    } else if (pose === 'walk' && frame === 1) {
-      rect(30, 51 + y, 5, 10, 'K');
-      rect(55, 51 + y, 5, 10, 'K');
-      rect(32, 53 + y, 2, 7, 'W');
-      rect(57, 53 + y, 2, 7, 'W');
+    if (pose === 'jump') {
+      // Hind legs trailing downward, front paws tucked up for upward arc
+      rect(29, 53 + y, 7, 5, 'K');
+      rect(31, 53 + y, 3, 4, 'W');
+      rect(52, 51 + y, 8, 3, 'K');
+      rect(54, 51 + y, 4, 2, 'W');
+    } else if (pose === 'fall') {
+      // All four paws extended downward ready for one-way landing
+      rect(30, 52 + y, 6, 8, 'K');
+      rect(53, 52 + y, 6, 8, 'K');
+      rect(32, 53 + y, 2, 6, 'W');
+      rect(55, 53 + y, 2, 6, 'W');
+    } else if (pose === 'walk') {
+      this.drawWalkLegs(canvas, y, frame);
     } else {
       rect(32, 51 + y, 5, 10, 'K');
       rect(55, 51 + y, 5, 10, 'K');
@@ -378,15 +696,45 @@ export class CatMascotComponent implements AfterViewInit, OnChanges, OnDestroy {
       rect(57, 53 + y, 2, 7, 'W');
     }
 
-    return canvas.map(row => row.join(''));
+    return canvas.map((row) => row.join(''));
+  }
+
+  private drawWalkLegs(canvas: string[][], y: number, frame: number): void {
+    const rect = (x: number, ry: number, w: number, h: number, value = 'K'): void => {
+      for (let yy = ry; yy < ry + h; yy++) {
+        for (let xx = x; xx < x + w; xx++) {
+          if (xx >= 0 && xx < 96 && yy >= 0 && yy < 64) {
+            canvas[yy][xx] = value;
+          }
+        }
+      }
+    };
+
+    const gaits = [
+      { bx: 34, bh: 10, fx: 53, fh: 10 },
+      { bx: 32, bh: 9, fx: 56, fh: 10 },
+      { bx: 30, bh: 10, fx: 58, fh: 10 },
+      { bx: 32, bh: 10, fx: 55, fh: 9 }
+    ];
+    const g = gaits[frame % gaits.length];
+    rect(g.bx, 51 + y, 5, g.bh, 'K');
+    rect(g.fx, 51 + y, 5, g.fh, 'K');
+    rect(g.bx + 2, 53 + y, 2, Math.max(2, g.bh - 3), 'W');
+    rect(g.fx + 2, 53 + y, 2, Math.max(2, g.fh - 3), 'W');
   }
 
   private drawBody(canvas: string[][], x: number, y: number, laying: boolean, sitting = false): void {
     const px = (rx: number, ry: number, value = 'K'): void => {
-      if (rx >= 0 && rx < 96 && ry >= 0 && ry < 64) canvas[ry][rx] = value;
+      if (rx >= 0 && rx < 96 && ry >= 0 && ry < 64) {
+        canvas[ry][rx] = value;
+      }
     };
     const rect = (rx: number, ry: number, w: number, h: number, value = 'K'): void => {
-      for (let yy = ry; yy < ry + h; yy++) for (let xx = rx; xx < rx + w; xx++) px(xx, yy, value);
+      for (let yy = ry; yy < ry + h; yy++) {
+        for (let xx = rx; xx < rx + w; xx++) {
+          px(xx, yy, value);
+        }
+      }
     };
     const height = laying ? 12 : sitting ? 20 : 16;
     rect(x + 6, y, 27, 1);
@@ -398,23 +746,39 @@ export class CatMascotComponent implements AfterViewInit, OnChanges, OnDestroy {
     rect(x + 5, y + height - 3, 26, 2, 'G');
   }
 
-  private drawHead(canvas: string[][], x: number, y: number, sleepy: boolean, looking = false): void {
+  private drawHead(
+    canvas: string[][],
+    x: number,
+    y: number,
+    sleepy: boolean,
+    looking = false,
+    earsPerked = false,
+    earsFlared = false
+  ): void {
     const px = (rx: number, ry: number, value = 'K'): void => {
-      if (rx >= 0 && rx < 96 && ry >= 0 && ry < 64) canvas[ry][rx] = value;
+      if (rx >= 0 && rx < 96 && ry >= 0 && ry < 64) {
+        canvas[ry][rx] = value;
+      }
     };
     const rect = (rx: number, ry: number, w: number, h: number, value = 'K'): void => {
-      for (let yy = ry; yy < ry + h; yy++) for (let xx = rx; xx < rx + w; xx++) px(xx, yy, value);
+      for (let yy = ry; yy < ry + h; yy++) {
+        for (let xx = rx; xx < rx + w; xx++) {
+          px(xx, yy, value);
+        }
+      }
     };
+    const earLift = earsPerked ? -1 : earsFlared ? 1 : 0;
+    const earSpread = earsFlared ? 1 : 0;
     rect(x + 5, y, 16, 1);
     rect(x + 2, y + 1, 22, 22);
     rect(x, y + 6, 26, 13);
-    rect(x + 4, y - 6, 7, 8);
-    rect(x + 17, y - 6, 7, 8);
+    rect(x + 4 - earSpread, y - 6 + earLift, 7, 8 - earLift);
+    rect(x + 17 + earSpread, y - 6 + earLift, 7, 8 - earLift);
     rect(x + 3, y + 4, 20, 16, 'W');
     rect(x + 5, y + 2, 15, 4, 'W');
     rect(x + 12, y + 15, 4, 3, 'W');
-    rect(x + 6, y - 4, 2, 4, 'P');
-    rect(x + 20, y - 4, 2, 4, 'P');
+    rect(x + 6 - earSpread, y - 4 + earLift, 2, 4, 'P');
+    rect(x + 20 + earSpread, y - 4 + earLift, 2, 4, 'P');
     if (sleepy) {
       rect(x + 8, y + 11, 4, 1);
       rect(x + 17, y + 11, 4, 1);
@@ -431,10 +795,16 @@ export class CatMascotComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   private drawTail(canvas: string[][], x: number, y: number, lift: number, resting = false): void {
     const px = (rx: number, ry: number, value = 'K'): void => {
-      if (rx >= 0 && rx < 96 && ry >= 0 && ry < 64) canvas[ry][rx] = value;
+      if (rx >= 0 && rx < 96 && ry >= 0 && ry < 64) {
+        canvas[ry][rx] = value;
+      }
     };
     const rect = (rx: number, ry: number, w: number, h: number, value = 'K'): void => {
-      for (let yy = ry; yy < ry + h; yy++) for (let xx = rx; xx < rx + w; xx++) px(xx, yy, value);
+      for (let yy = ry; yy < ry + h; yy++) {
+        for (let xx = rx; xx < rx + w; xx++) {
+          px(xx, yy, value);
+        }
+      }
     };
     if (resting) {
       rect(x + 2, y + 9 + lift, 24, 5);
@@ -452,195 +822,104 @@ export class CatMascotComponent implements AfterViewInit, OnChanges, OnDestroy {
     rect(x + 21, y - 8 + lift, 3, 6, 'W');
   }
 
-  private drawSittingCat(canvas: string[][]): void {
-    const px = (x: number, y: number, value = 'K'): void => {
-      if (x >= 0 && x < 96 && y >= 0 && y < 64) canvas[y][x] = value;
-    };
-    const rect = (x: number, y: number, w: number, h: number, value = 'K'): void => {
-      for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) px(xx, yy, value);
-    };
-
-    this.drawTail(canvas, 11, 39, 0);
-    rect(31, 34, 28, 25);
-    rect(28, 40, 34, 16);
-    rect(34, 36, 22, 21, 'W');
-    rect(31, 43, 28, 11, 'W');
-    rect(34, 54, 8, 8);
-    rect(50, 54, 8, 8);
-    rect(36, 55, 4, 5, 'W');
-    rect(52, 55, 4, 5, 'W');
-    this.drawHead(canvas, 57, 23, false);
+  private drawSittingCat(canvas: string[][], frame: number): void {
+    const tailSway = frame === 1 ? -1 : frame === 2 ? 1 : 0;
+    const blink = frame === 3;
+    const earPerk = frame === 2;
+    const earTwitch = frame === 1;
+    this.drawTail(canvas, 11, 39, tailSway);
+    this.paintRect(canvas, 31, 34, 28, 25);
+    this.paintRect(canvas, 28, 40, 34, 16);
+    this.paintRect(canvas, 34, 36, 22, 21, 'W');
+    this.paintRect(canvas, 31, 43, 28, 11, 'W');
+    this.paintRect(canvas, 34, 54, 8, 8);
+    this.paintRect(canvas, 50, 54, 8, 8);
+    this.paintRect(canvas, 36, 55, 4, 5, 'W');
+    this.paintRect(canvas, 52, 55, 4, 5, 'W');
+    this.drawHead(canvas, 57, 23, blink, false, earPerk, earTwitch);
   }
 
-  private reactToMouse(event: PointerEvent): void {
-    const coords = this.toLocalCoords(event.clientX, event.clientY);
-    this.lastMouseX = coords.x;
-    this.lastMouseY = coords.y;
-
-    if (this.isInAir || this.isPlayingWithMouse || performance.now() < this.mouseReactionCooldownUntil) return;
-
-    const centerX = this.mascotX + this.mascotWidth / 2;
-    const centerY = this.mascotY + this.mascotHeight / 2;
-    const deltaX = coords.x - centerX;
-    const deltaY = coords.y - centerY;
-    const distance = Math.hypot(deltaX, deltaY);
-
-    if (distance > 92 || Math.abs(deltaY) > 72) return;
-
-    if ((this.pose === 'sit' || this.pose === 'lay' || this.pose === 'idle') && performance.now() > this.purrCooldownUntil) {
-      this.sayPurr();
-      this.purrCooldownUntil = performance.now() + 2600;
+  private drawGroomingCat(canvas: string[][], frame: number): void {
+    const lickStep = frame % 2;
+    this.drawTail(canvas, 11, 39, lickStep === 1 ? 1 : 0);
+    // Sitting torso
+    this.paintRect(canvas, 31, 34, 28, 25);
+    this.paintRect(canvas, 28, 40, 34, 16);
+    this.paintRect(canvas, 34, 36, 22, 21, 'W');
+    this.paintRect(canvas, 31, 43, 28, 11, 'W');
+    // Hind paw planted, front paw lifted to mouth/cheek across 2 alternating frames
+    this.paintRect(canvas, 34, 54, 8, 8);
+    this.paintRect(canvas, 36, 55, 4, 5, 'W');
+    // Tilted head with happy closed eyes
+    this.drawHead(canvas, 58, 25 + lickStep, true, false, false, false);
+    // Raised licking paw + pink toe bean + tiny pink tongue
+    const pawY = lickStep === 0 ? 41 : 38;
+    const pawX = lickStep === 0 ? 64 : 66;
+    this.paintRect(canvas, 53, 47, 10, 6);
+    this.paintRect(canvas, 55, 48, 7, 4, 'W');
+    this.paintRect(canvas, pawX, pawY, 9, 8);
+    this.paintRect(canvas, pawX + 2, pawY + 1, 5, 5, 'W');
+    this.paintRect(canvas, pawX + 4, pawY + 2, 2, 2, 'P');
+    // Cute pink tongue on frame 0
+    if (lickStep === 0) {
+      this.paintRect(canvas, 71, 43, 2, 2, 'P');
     }
-
-    this.mouseReactionCooldownUntil = performance.now() + 3600;
-    this.facingRight = deltaX > 0;
-    this.pose = 'watch';
-    this.pauseUntil = performance.now() + 450;
-
-    setTimeout(() => {
-      if (this.isDraggingMascot || this.isInAir) return;
-
-      this.playWithMouse();
-    }, 260);
   }
 
-  private playWithMouse(): void {
-    if (this.isPlayingWithMouse) return;
-
-    this.isPlayingWithMouse = true;
-    this.pauseUntil = performance.now() + 3000;
-    this.pounceTowardMouse(220, 34);
-
-    this.playIntervalId = setInterval(() => {
-      if (this.isDraggingMascot) return;
-      if (this.isInAir) return;
-
-      const centerX = this.mascotX + this.mascotWidth / 2;
-      const centerY = this.mascotY + this.mascotHeight / 2;
-      const deltaX = this.lastMouseX - centerX;
-      const deltaY = this.lastMouseY - centerY;
-      const distance = Math.hypot(deltaX, deltaY);
-
-      if (distance < 110 && Math.abs(deltaY) < 84) {
-        this.pounceTowardMouse(185 + Math.random() * 25, 24 + Math.random() * 10);
-      } else {
-        this.pose = 'watch';
-        this.velocityX = 0;
-      }
-    }, 1150);
-
-    this.playTimeoutId = setTimeout(() => {
-      if (this.playIntervalId) {
-        clearInterval(this.playIntervalId);
-        this.playIntervalId = null;
-      }
-
-      this.isPlayingWithMouse = false;
-      if (!this.isDraggingMascot && !this.isInAir) {
-        this.pose = 'sit';
-        this.velocityX = 0;
-        this.pauseUntil = performance.now() + 1600;
-      }
-    }, 3000);
+  private drawStretchingCat(canvas: string[][], frame: number): void {
+    const breathe = frame % 2;
+    // High tail curl
+    this.drawTail(canvas, 10, 29 + breathe, -3);
+    // Arched hindquarters sloping down into low stretched shoulders
+    this.paintRect(canvas, 24, 32 + breathe, 18, 16);
+    this.paintRect(canvas, 26, 34 + breathe, 14, 12, 'W');
+    this.paintRect(canvas, 36, 39 + breathe, 18, 13);
+    this.paintRect(canvas, 38, 41 + breathe, 15, 9, 'W');
+    this.paintRect(canvas, 28, 45 + breathe, 24, 3, 'G');
+    // Straight back legs
+    this.paintRect(canvas, 26, 48, 6, 13);
+    this.paintRect(canvas, 28, 49, 2, 10, 'W');
+    // Front paws stretched far forward along the floor
+    this.paintRect(canvas, 52, 53, 22, 7);
+    this.paintRect(canvas, 54, 54, 18, 4, 'W');
+    this.paintRect(canvas, 70, 56, 2, 2, 'P');
+    // Head lowered happily over stretched front paws
+    this.drawHead(canvas, 59, 31 + breathe, true, false, true, false);
   }
 
-  private pounceTowardMouse(lift: number, maxSpeed: number): void {
-    const centerX = this.mascotX + this.mascotWidth / 2;
-    const deltaX = this.lastMouseX - centerX;
-    const direction = deltaX >= 0 ? 1 : -1;
-    const speed = this.clamp(Math.abs(deltaX) * 0.85, 18, maxSpeed);
-
-    this.velocityX = speed * direction;
-    this.facingRight = direction > 0;
-    if (this.floorY <= 6) {
-      this.pose = 'walk';
-      return;
-    }
-    this.velocityY = -(this.docked ? Math.min(lift, 145) : lift);
-    this.isInAir = true;
-    this.pose = 'jump';
+  private drawCrouchingCat(canvas: string[][], frame: number): void {
+    const wiggle = frame % 2 === 0 ? 1 : -1;
+    // Lowered tail wiggling side to side before leap
+    this.drawTail(canvas, 9, 43, wiggle);
+    // Coiled low body hugging the floor
+    this.drawBody(canvas, 24, 42, false);
+    // Tucked coiled legs
+    this.paintRect(canvas, 28, 54, 10, 7);
+    this.paintRect(canvas, 30, 55, 6, 4, 'W');
+    this.paintRect(canvas, 53, 54, 9, 7);
+    this.paintRect(canvas, 55, 55, 5, 4, 'W');
+    // Focused head tucked forward, ears perked
+    this.drawHead(canvas, 61, 32, false, true, true, false);
   }
 
-  private sayMeow(): void {
-    const sounds = ['miau', 'meow', 'nya'];
-    this.setMeowBubbleOffset();
-    this.meowText = sounds[Math.floor(Math.random() * sounds.length)];
-    if (this.meowTimeoutId) clearTimeout(this.meowTimeoutId);
-    this.meowTimeoutId = setTimeout(() => {
-      this.meowText = '';
-    }, 1200);
-  }
-
-  private sayPurr(): void {
-    const sounds = ['prrr', 'mrrr', 'brrrp'];
-    this.setMeowBubbleOffset();
-    this.meowText = sounds[Math.floor(Math.random() * sounds.length)];
-    if (this.meowTimeoutId) clearTimeout(this.meowTimeoutId);
-    this.meowTimeoutId = setTimeout(() => {
-      this.meowText = '';
-    }, 1400);
-  }
-
-  private setMeowBubbleOffset(): void {
-    if (this.docked) {
-      const spaceRight = this.viewportWidth - (this.mascotX + this.mascotWidth);
-      this.meowOffsetX = spaceRight >= 58 ? this.mascotWidth + 6 : Math.max(-this.mascotX + 4, -52);
-      this.meowOffsetY = 0;
-      return;
-    }
-    const rawX = 2 + Math.floor(Math.random() * 44);
-    const maxAllowedX = Math.max(0, this.viewportWidth - this.mascotX - 64);
-    this.meowOffsetX = Math.min(rawX, maxAllowedX);
-    this.meowOffsetY = 66 + Math.floor(Math.random() * 28);
-  }
-
-  private syncToBounds(): void {
-    this.mascotX = this.clamp(this.mascotX, this.leftLimit, this.rightLimit);
-    this.mascotY = this.floorY;
-  }
-
-  private toLocalCoords(clientX: number, clientY: number): { x: number; y: number } {
-    if (!this.docked) {
-      return { x: clientX, y: clientY };
-    }
-    const rect = this.hostRef.nativeElement.getBoundingClientRect();
-    return {
-      x: clientX - rect.left,
-      y: clientY - rect.top
-    };
-  }
-
-  private clamp(value: number, min: number, max: number): number {
-    return Math.max(min, Math.min(max, value));
+  private drawTumblingCat(canvas: string[][], frame: number): void {
+    const roll = frame % 2;
+    // Curled/rolled body on floor with paws kicked up
+    this.drawTail(canvas, 13, 45 - roll, roll === 0 ? 2 : -1, true);
+    this.drawBody(canvas, 28, 41 + roll, true);
+    // Upward kicked paws with pink paw pads visible!
+    this.paintRect(canvas, 32, 33 + roll, 6, 9);
+    this.paintRect(canvas, 34, 34 + roll, 2, 6, 'W');
+    this.paintRect(canvas, 34, 34 + roll, 2, 2, 'P');
+    this.paintRect(canvas, 50, 32 + roll, 6, 10);
+    this.paintRect(canvas, 52, 33 + roll, 2, 6, 'W');
+    this.paintRect(canvas, 52, 33 + roll, 2, 2, 'P');
+    // Startled head with flared ears & >< dizzy expression
+    this.drawHead(canvas, 59, 31 + roll, true, false, false, true);
+    this.paintRect(canvas, 68, 41 + roll, 2, 2, 'P');
   }
 
   private get viewportWidth(): number {
-    if (!this.isBrowser) return 1280;
-    if (this.docked) {
-      const width = this.hostRef.nativeElement.clientWidth;
-      return width > 0 ? width : 220;
-    }
-    return window.innerWidth;
-  }
-
-  private get viewportHeight(): number {
-    if (!this.isBrowser) return 720;
-    if (this.docked) {
-      const height = this.hostRef.nativeElement.clientHeight;
-      return height > 0 ? height : this.mascotHeight;
-    }
-    return window.innerHeight;
-  }
-
-  private get leftLimit(): number {
-    return this.edgeMargin;
-  }
-
-  private get rightLimit(): number {
-    return Math.max(this.leftLimit, this.viewportWidth - this.mascotWidth - this.edgeMargin);
-  }
-
-  private get floorY(): number {
-    return Math.max(0, this.viewportHeight - this.mascotHeight - this.edgeMargin);
+    return this.catCompanion.viewport.width;
   }
 }

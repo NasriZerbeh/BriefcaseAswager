@@ -1,25 +1,32 @@
 <div class="pipeline-wrapper">
-  <div class="mascot-perch-bar">
-    <div class="perch-mascot-slot">
-      <app-cat-mascot [docked]="true" [compact]="true" />
-    </div>
-    <span class="perch-hint font-mono">{{ i18n.copy().pipeline.mascotHint }}</span>
-  </div>
-
-  <section class="pipeline-terminal" [attr.aria-label]="i18n.copy().pipeline.title">
-    <div class="pipeline-terminal-bg" aria-hidden="true"></div>
+  <section class="pipeline-terminal pixel-frame" [attr.aria-label]="i18n.copy().pipeline.title">
+    <img
+      class="pipeline-terminal-bg"
+      src="scenes/DarkCity.gif"
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      decoding="async"
+    />
     <div class="pipeline-terminal-scrim" aria-hidden="true"></div>
 
     <div class="pipeline-content">
-      <header class="terminal-bar">
+      <header
+        class="terminal-bar"
+        appCatTarget="pipe-terminal"
+        [catQuip]="i18n.copy().pipeline.terminalQuip"
+        tabindex="0"
+      >
         <div class="terminal-dots" aria-hidden="true">
           <span class="dot dot-crimson"></span>
           <span class="dot dot-amber"></span>
           <span class="dot dot-emerald"></span>
         </div>
         <div class="terminal-title-group">
-          <span class="terminal-title font-mono">{{ i18n.copy().pipeline.title }}</span>
-          <span class="terminal-subtitle">{{ i18n.copy().pipeline.subtitle }}</span>
+          <span class="terminal-title font-mono">
+            {{ i18n.copy().pipeline.title }}<span class="term-cursor" aria-hidden="true"></span>
+          </span>
+          <span class="terminal-subtitle font-mono">{{ i18n.copy().pipeline.subtitle }}</span>
         </div>
         <span class="ui-badge ui-badge-emerald">LIVE // 60fps</span>
       </header>
@@ -30,6 +37,8 @@
             type="button"
             role="tab"
             class="pipeline-node"
+            [appCatTarget]="'pipe-' + node.id"
+            [catQuip]="node.catQuip"
             [class.is-active]="activeNode().id === node.id"
             [attr.data-tone]="node.tone"
             [attr.aria-selected]="activeNode().id === node.id"
@@ -52,9 +61,15 @@
         }
       </div>
 
-      <article class="telemetry-panel" role="tabpanel">
+      <article
+        class="telemetry-panel"
+        role="tabpanel"
+        appCatTarget="pipe-telemetry"
+        [catQuip]="i18n.copy().pipeline.telemetryQuip"
+        tabindex="0"
+      >
         <div class="telemetry-header">
-          <div>
+          <div class="telemetry-heading-col">
             <span class="telemetry-step font-mono">NODE {{ activeNode().step }} // {{ activeNode().label }}</span>
             <h2 class="telemetry-title">{{ activeNode().title }}</h2>
           </div>
@@ -65,7 +80,9 @@
 
         <div class="telemetry-footer">
           <div class="telemetry-tags">
-            <span class="ui-badge" *ngFor="let tag of activeNode().tags">{{ tag }}</span>
+            @for (tag of activeNode().tags; track tag) {
+              <span class="ui-badge">{{ tag }}</span>
+            }
           </div>
           <span class="telemetry-hint font-mono">{{ i18n.copy().pipeline.clickHint }}</span>
         </div>

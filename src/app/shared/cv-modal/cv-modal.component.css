@@ -23,6 +23,15 @@
   box-shadow: var(--shadow-shell);
 }
 
+.cv-dialog > *,
+.cv-sheet > *,
+.cv-sheet-header > *,
+.cv-identity > *,
+.cv-entry-head > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .cv-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -100,6 +109,28 @@
   color: #0f172a;
 }
 
+.cv-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cv-seniority-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid #0369a1;
+  background: #e0f2fe;
+  color: #0c4a6e;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .cv-role {
   font-size: 0.96rem;
   font-weight: 600;
@@ -113,6 +144,7 @@
   font-size: 0.82rem;
   color: #334155;
   text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .cv-block h3 {

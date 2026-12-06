@@ -19,8 +19,12 @@ describe('ProjectsShowcaseComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should render all 4 real projects by default', () => {
-    expect(component.filteredProjects().length).toBe(4);
+  it('should render all real projects by default and expose dynamic category counts', () => {
+    expect(component.filteredProjects().length).toBe(component.i18n.projects().length);
+    expect(component.allCount()).toBe(4);
+    expect(component.saasCount()).toBe(2);
+    expect(component.hardwareCount()).toBe(1);
+    expect(component.realtimeCount()).toBe(1);
   });
 
   it('should filter hardware projects', () => {

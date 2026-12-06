@@ -31,4 +31,12 @@ describe('SiteNavbarComponent', () => {
     component.cvModal.open();
     expect(openSpy).toHaveBeenCalled();
   });
+
+  it('should toggle Nya-Bot pause state from navbar cat button', () => {
+    expect(component.catCompanion.isPaused()).toBeFalse();
+    component.toggleCat();
+    expect(component.catCompanion.isPaused()).toBeTrue();
+    component.toggleCat();
+    expect(component.catCompanion.isPaused()).toBeFalse();
+  });
 });

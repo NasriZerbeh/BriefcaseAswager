@@ -6,7 +6,12 @@
     <section id="inicio" class="hero-section">
       <div class="editorial-container hero-grid">
         <div class="hero-copy">
-          <div class="hero-identity-row">
+          <div
+            class="hero-identity-row pixel-frame"
+            appCatTarget="hero-status"
+            [catQuip]="i18n.copy().home.catQuips.statusCard"
+            tabindex="0"
+          >
             <!-- Developer profile photo inside pixel-accented frame -->
             <figure class="avatar-frame">
               <img
@@ -22,11 +27,18 @@
             </figure>
 
             <div class="identity-badges">
-              <span class="ui-badge ui-badge-emerald">
-                <span class="pulse-dot" aria-hidden="true"></span>
-                {{ i18n.copy().home.availabilityBadge }}
+              <div class="identity-badge-row">
+                <span class="ui-badge ui-badge-emerald">
+                  <span class="pulse-dot" aria-hidden="true"></span>
+                  {{ i18n.copy().home.availabilityBadge }}
+                </span>
+                <span class="ui-badge ui-badge-accent">
+                  {{ i18n.copy().home.seniorityBadge }}
+                </span>
+              </div>
+              <span class="hero-eyebrow">
+                {{ i18n.copy().home.eyebrow }}<span class="term-cursor" aria-hidden="true"></span>
               </span>
-              <span class="hero-eyebrow font-mono">{{ i18n.copy().home.eyebrow }}</span>
             </div>
           </div>
 
@@ -35,12 +47,24 @@
           <p class="hero-tagline">{{ i18n.copy().home.tagline }}</p>
 
           <div class="hero-cta-row">
-            <button type="button" class="ui-btn ui-btn-primary" (click)="scrollToSection('proyectos')">
+            <button
+              type="button"
+              class="ui-btn ui-btn-primary"
+              appCatTarget="hero-projects"
+              [catQuip]="i18n.copy().home.catQuips.projectsButton"
+              (click)="scrollToSection('proyectos')"
+            >
               <i class="pi pi-th-large" aria-hidden="true"></i>
               <span>{{ i18n.copy().home.primaryCta }}</span>
             </button>
 
-            <button type="button" class="ui-btn ui-btn-crimson" (click)="cvModal.open()">
+            <button
+              type="button"
+              class="ui-btn ui-btn-crimson"
+              appCatTarget="hero-cv"
+              [catQuip]="i18n.copy().home.catQuips.cvButton"
+              (click)="cvModal.open()"
+            >
               <i class="pi pi-file-pdf" aria-hidden="true"></i>
               <span>{{ i18n.copy().home.cvCta }}</span>
             </button>
@@ -48,6 +72,8 @@
             <button
               type="button"
               class="ui-btn ui-btn-ghost"
+              appCatTarget="hero-copy-email"
+              [catQuip]="i18n.copy().home.catQuips.copyEmailHover"
               (click)="copyHeroEmail()"
             >
               <i
@@ -66,8 +92,22 @@
           </div>
 
           <dl class="hero-metrics">
-            <div class="metric-item" *ngFor="let item of i18n.copy().home.highlights">
-              <dt class="metric-value font-display">{{ item.value }}</dt>
+            <div
+              class="metric-item"
+              *ngFor="let item of i18n.copy().home.highlights"
+              [appCatTarget]="'metric-' + item.id"
+              [catQuip]="item.catQuip"
+              tabindex="0"
+            >
+              <dt
+                class="metric-value font-display"
+                [appCountUp]="item.countTarget"
+                [countPrefix]="item.countPrefix"
+                [countStart]="item.countStart"
+                [countSuffix]="item.countSuffix"
+              >
+                {{ item.value }}
+              </dt>
               <dd class="metric-label">{{ item.label }}</dd>
             </div>
           </dl>
@@ -82,11 +122,22 @@
     <!-- 2. EXPERIENCIA (COMPACT EDITORIAL TIMELINE) -->
     <section id="experiencia" class="section-band" appReveal>
       <div class="editorial-container">
-        <header class="section-header">
-          <span class="section-eyebrow">{{ i18n.copy().experience.eyebrow }}</span>
-          <h2 class="section-title">{{ i18n.copy().experience.title }}</h2>
-          <p class="section-subtitle">{{ i18n.copy().experience.subtitle }}</p>
-        </header>
+        <div class="section-banner">
+          <img
+            class="section-banner-img"
+            src="scenes/Tokyo.gif"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="section-banner-scrim" aria-hidden="true"></div>
+          <header class="section-header section-banner-content">
+            <span class="section-eyebrow">{{ i18n.copy().experience.eyebrow }}</span>
+            <h2 class="section-title">{{ i18n.copy().experience.title }}</h2>
+            <p class="section-subtitle">{{ i18n.copy().experience.subtitle }}</p>
+          </header>
+        </div>
 
         <ol class="timeline-list">
           <li
@@ -99,14 +150,19 @@
               <span class="timeline-node"></span>
             </div>
 
-            <article class="ui-card timeline-card">
+            <article
+              class="ui-card pixel-frame timeline-card"
+              [appCatTarget]="'exp-' + exp.id"
+              [catQuip]="exp.catQuip"
+              tabindex="0"
+            >
               <div class="timeline-card-head">
                 <div>
                   <h3 class="timeline-company">{{ exp.company }}</h3>
                   <p class="timeline-role">{{ exp.role }} · {{ exp.contractType }}</p>
                 </div>
                 <div class="timeline-badges">
-                  <span class="ui-badge font-mono">{{ exp.period }}</span>
+                  <span class="ui-badge timeline-date">{{ exp.period }}</span>
                   <span class="ui-badge ui-badge-emerald">{{ exp.impactBadge }}</span>
                 </div>
               </div>
@@ -129,24 +185,38 @@
     <!-- 3. PROYECTOS DESTACADOS (2x2 GRID + ARCHITECTURE MODAL + /projects ROUTE) -->
     <section id="proyectos" class="section-band" appReveal>
       <div class="editorial-container">
-        <div class="section-header-row">
-          <header class="section-header">
-            <span class="section-eyebrow">{{ i18n.copy().projects.eyebrow }}</span>
-            <h2 class="section-title">{{ i18n.copy().projects.pageTitle }}</h2>
-            <p class="section-subtitle">{{ i18n.copy().projects.pageSubtitle }}</p>
-          </header>
+        <div class="section-banner">
+          <img
+            class="section-banner-img"
+            src="scenes/Room.gif"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="section-banner-scrim" aria-hidden="true"></div>
+          <div class="section-header-row section-banner-content">
+            <header class="section-header">
+              <span class="section-eyebrow">{{ i18n.copy().projects.eyebrow }}</span>
+              <h2 class="section-title">{{ i18n.copy().projects.pageTitle }}</h2>
+              <p class="section-subtitle">{{ i18n.copy().projects.pageSubtitle }}</p>
+            </header>
 
-          <a class="ui-btn ui-btn-ghost ui-btn-sm" routerLink="/projects">
-            <span>{{ i18n.copy().projects.allCatalogCta }}</span>
-            <i class="pi pi-arrow-right" aria-hidden="true"></i>
-          </a>
+            <a class="ui-btn ui-btn-ghost ui-btn-sm" routerLink="/projects">
+              <span>{{ i18n.copy().projects.allCatalogCta }}</span>
+              <i class="pi pi-arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
         </div>
 
         <div class="projects-grid">
           <article
-            class="ui-card project-card"
+            class="ui-card pixel-frame project-card"
             *ngFor="let project of i18n.copy().projects.items; let idx = index"
             [attr.data-tone]="project.accentTone"
+            [appCatTarget]="'proj-' + project.id"
+            [catQuip]="project.catQuip"
+            tabindex="0"
             appReveal
             [revealDelay]="idx * 60"
           >
@@ -160,7 +230,7 @@
               >
                 {{ project.categoryLabel }}
               </span>
-              <span class="project-period font-mono">{{ project.subtitle }}</span>
+              <span class="project-period">{{ project.subtitle }}</span>
             </div>
 
             <h3 class="project-title">{{ project.title }}</h3>
@@ -203,21 +273,27 @@
     <section id="stack" class="section-band" appReveal>
       <div class="editorial-container">
         <header class="section-header">
-          <span class="section-eyebrow">{{ i18n.copy().stack.eyebrow }}</span>
+          <div class="section-eyebrow-row">
+            <span class="section-eyebrow">{{ i18n.copy().stack.eyebrow }}</span>
+            <span class="ui-badge ui-badge-accent">{{ i18n.copy().stack.badge }}</span>
+          </div>
           <h2 class="section-title">{{ i18n.copy().stack.title }}</h2>
           <p class="section-subtitle">{{ i18n.copy().stack.subtitle }}</p>
         </header>
 
         <div class="bento-grid">
           <article
-            class="ui-card bento-card"
+            class="ui-card pixel-frame bento-card"
             *ngFor="let pillar of i18n.copy().stack.items; let idx = index"
             [attr.data-tone]="pillar.tone"
+            [appCatTarget]="'stack-' + pillar.id"
+            [catQuip]="pillar.catQuip"
+            tabindex="0"
             appReveal
             [revealDelay]="idx * 55"
           >
             <div class="bento-head">
-              <span class="bento-eyebrow font-mono">{{ pillar.eyebrow }}</span>
+              <span class="bento-eyebrow">{{ pillar.eyebrow }}</span>
               <span class="bento-icon-box" aria-hidden="true">
                 <i class="pi" [ngClass]="pillar.icon"></i>
               </span>
@@ -240,12 +316,21 @@
       <div class="editorial-container contact-layout">
         <div class="edu-block">
           <header class="section-header">
-            <span class="section-eyebrow">{{ i18n.copy().education.eyebrow }}</span>
+            <div class="section-eyebrow-row">
+              <span class="section-eyebrow">{{ i18n.copy().education.eyebrow }}</span>
+              <span class="ui-badge">{{ i18n.copy().education.profileMeta }}</span>
+            </div>
             <h2 class="section-title">{{ i18n.copy().education.title }}</h2>
           </header>
 
           <div class="edu-grid">
-            <article class="ui-card edu-card" *ngFor="let card of i18n.copy().education.cards">
+            <article
+              class="ui-card pixel-frame edu-card"
+              *ngFor="let card of i18n.copy().education.cards"
+              [appCatTarget]="'edu-' + card.id"
+              [catQuip]="card.catQuip"
+              tabindex="0"
+            >
               <div class="edu-card-head">
                 <span class="edu-icon" aria-hidden="true">
                   <i class="pi" [ngClass]="card.icon"></i>
@@ -271,9 +356,12 @@
 
           <div class="contacts-grid">
             <article
-              class="ui-card contact-card"
+              class="ui-card pixel-frame contact-card"
               *ngFor="let item of i18n.copy().contacts.items; let idx = index"
               [attr.data-tone]="item.tone"
+              [appCatTarget]="'contact-' + item.id"
+              [catQuip]="item.catQuip"
+              tabindex="0"
               appReveal
               [revealDelay]="idx * 40"
             >
@@ -290,6 +378,8 @@
                 <button
                   type="button"
                   class="ui-btn ui-btn-ghost ui-btn-sm"
+                  [appCatTarget]="'copy-' + item.id"
+                  [catQuip]="i18n.copy().home.catQuips.copyContactHover"
                   (click)="copyContact(item.id, item.copyValue)"
                 >
                   <i
@@ -308,6 +398,8 @@
 
                 <a
                   class="ui-btn ui-btn-primary ui-btn-sm"
+                  [appCatTarget]="'open-' + item.id"
+                  [catQuip]="item.actionQuip"
                   [href]="item.href"
                   [attr.target]="item.external ? '_blank' : null"
                   [attr.rel]="item.external ? 'noopener noreferrer' : null"

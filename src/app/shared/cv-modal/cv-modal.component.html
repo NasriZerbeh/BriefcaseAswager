@@ -32,12 +32,15 @@
               decoding="async"
             />
             <div>
-              <h1>Nasri Elias Zerbeh</h1>
+              <div class="cv-name-row">
+                <h1>Nasri Elias Zerbeh</h1>
+                <span class="cv-seniority-pill">{{ i18n.seniority() }}</span>
+              </div>
               <p class="cv-role">{{ i18n.copy().home.role }}</p>
             </div>
           </div>
           <div class="cv-meta">
-            <span>Barquisimeto, Lara, Venezuela</span>
+            <span>{{ i18n.copy().education.profileMeta }}</span>
             <span>zerbehnasrielias&#64;gmail.com</span>
             <span>+58 424 596 7276</span>
             <span>github.com/NasriZerbeh</span>
@@ -69,7 +72,7 @@
           <div class="cv-entry" *ngFor="let project of i18n.copy().projects.items">
             <div class="cv-entry-head">
               <strong>{{ project.title }}</strong>
-              <span>{{ project.categoryLabel }}</span>
+              <span>{{ project.subtitle }}</span>
             </div>
             <p>{{ project.description }}</p>
           </div>
@@ -78,7 +81,7 @@
         <div class="cv-two-col">
           <section class="cv-block">
             <h3>{{ i18n.copy().cvModal.educationTitle }}</h3>
-            <p><strong>TSU en Informática</strong> — Instituto Universitario Jesús Obrero (IUJO), Egresado 2025</p>
+            <p>{{ i18n.copy().education.cvEducationSummary }}</p>
           </section>
 
           <section class="cv-block">

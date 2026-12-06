@@ -18,7 +18,7 @@
           >
             {{ project.categoryLabel }}
           </span>
-          <span class="modal-subtitle font-mono">{{ project.subtitle }}</span>
+          <span class="modal-subtitle">{{ project.subtitle }}</span>
         </div>
 
         <button
@@ -37,20 +37,20 @@
         <p class="modal-desc">{{ project.description }}</p>
 
         <div class="role-card">
-          <span class="role-label font-mono">{{ i18n.copy().projects.roleLabel }}</span>
+          <span class="role-label">{{ i18n.copy().projects.roleLabel }}</span>
           <strong class="role-value">{{ project.role }}</strong>
           <p class="role-context">{{ project.context }}</p>
         </div>
 
         <section class="highlights-section">
-          <h3 class="section-label font-mono">{{ i18n.copy().projects.highlightsTitle }}</h3>
+          <h3 class="section-label">{{ i18n.copy().projects.highlightsTitle }}</h3>
           <ul class="highlights-list">
             <li *ngFor="let item of project.architectureHighlights">{{ item }}</li>
           </ul>
         </section>
 
         <section class="stack-section">
-          <h3 class="section-label font-mono">{{ i18n.copy().projects.stackLabel }}</h3>
+          <h3 class="section-label">{{ i18n.copy().projects.stackLabel }}</h3>
           <div class="stack-tags">
             <span class="ui-badge" *ngFor="let tech of project.stack">{{ tech }}</span>
           </div>

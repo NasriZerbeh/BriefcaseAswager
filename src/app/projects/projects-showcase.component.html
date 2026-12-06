@@ -2,59 +2,88 @@
   <app-site-navbar mode="projects" />
 
   <div class="editorial-container showcase-container">
-    <section class="ui-card showcase-hero" appReveal>
-      <span class="section-eyebrow">{{ i18n.copy().projects.eyebrow }}</span>
-      <h1 class="section-title">{{ i18n.copy().projects.pageTitle }}</h1>
-      <p class="section-subtitle">{{ i18n.copy().projects.pageSubtitle }}</p>
+    <section
+      class="ui-card pixel-frame showcase-hero"
+      appCatTarget="catalog-hero"
+      [catQuip]="i18n.copy().projects.heroQuip"
+      tabindex="0"
+      appReveal
+    >
+      <img
+        class="section-banner-img"
+        src="scenes/Room.gif"
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+      />
+      <div class="section-banner-scrim" aria-hidden="true"></div>
 
-      <div class="filter-row" role="tablist" aria-label="Project categories">
-        <button
-          type="button"
-          role="tab"
-          class="filter-pill"
-          [class.active]="activeFilter() === 'all'"
-          [attr.aria-selected]="activeFilter() === 'all'"
-          (click)="setFilter('all')"
-        >
-          {{ i18n.copy().projects.filterAll }}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          class="filter-pill"
-          [class.active]="activeFilter() === 'saas'"
-          [attr.aria-selected]="activeFilter() === 'saas'"
-          (click)="setFilter('saas')"
-        >
-          {{ i18n.copy().projects.filterSaas }}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          class="filter-pill"
-          [class.active]="activeFilter() === 'hardware'"
-          [attr.aria-selected]="activeFilter() === 'hardware'"
-          (click)="setFilter('hardware')"
-        >
-          {{ i18n.copy().projects.filterHardware }}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          class="filter-pill"
-          [class.active]="activeFilter() === 'realtime'"
-          [attr.aria-selected]="activeFilter() === 'realtime'"
-          (click)="setFilter('realtime')"
-        >
-          {{ i18n.copy().projects.filterRealtime }}
-        </button>
+      <div class="showcase-hero-content">
+        <span class="section-eyebrow">{{ i18n.copy().projects.eyebrow }}</span>
+        <h1 class="section-title">{{ i18n.copy().projects.pageTitle }}</h1>
+        <p class="section-subtitle">{{ i18n.copy().projects.pageSubtitle }}</p>
+
+        <div class="filter-row" role="tablist" aria-label="Project categories">
+          <button
+            type="button"
+            role="tab"
+            class="filter-pill"
+            appCatTarget="filter-all"
+            [catQuip]="i18n.copy().projects.filterQuips.all"
+            [class.active]="activeFilter() === 'all'"
+            [attr.aria-selected]="activeFilter() === 'all'"
+            (click)="setFilter('all')"
+          >
+            {{ i18n.copy().projects.filterAll }} ({{ allCount() }})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="filter-pill"
+            appCatTarget="filter-saas"
+            [catQuip]="i18n.copy().projects.filterQuips.saas"
+            [class.active]="activeFilter() === 'saas'"
+            [attr.aria-selected]="activeFilter() === 'saas'"
+            (click)="setFilter('saas')"
+          >
+            {{ i18n.copy().projects.filterSaas }} ({{ saasCount() }})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="filter-pill"
+            appCatTarget="filter-hardware"
+            [catQuip]="i18n.copy().projects.filterQuips.hardware"
+            [class.active]="activeFilter() === 'hardware'"
+            [attr.aria-selected]="activeFilter() === 'hardware'"
+            (click)="setFilter('hardware')"
+          >
+            {{ i18n.copy().projects.filterHardware }} ({{ hardwareCount() }})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="filter-pill"
+            appCatTarget="filter-realtime"
+            [catQuip]="i18n.copy().projects.filterQuips.realtime"
+            [class.active]="activeFilter() === 'realtime'"
+            [attr.aria-selected]="activeFilter() === 'realtime'"
+            (click)="setFilter('realtime')"
+          >
+            {{ i18n.copy().projects.filterRealtime }} ({{ realtimeCount() }})
+          </button>
+        </div>
       </div>
     </section>
 
     <main class="projects-grid">
       <article
-        class="ui-card project-card"
+        class="ui-card pixel-frame project-card"
         *ngFor="let project of filteredProjects(); let idx = index"
+        [appCatTarget]="'catalog-' + project.id"
+        [catQuip]="project.catQuip"
+        tabindex="0"
         appReveal
         [revealDelay]="idx * 50"
       >
@@ -68,7 +97,7 @@
           >
             {{ project.categoryLabel }}
           </span>
-          <span class="project-subtitle font-mono">{{ project.subtitle }}</span>
+          <span class="project-subtitle">{{ project.subtitle }}</span>
         </div>
 
         <h2 class="project-title">{{ project.title }}</h2>
@@ -103,10 +132,6 @@
         </div>
       </article>
     </main>
-
-    <footer class="ui-card showcase-mascot-dock" aria-label="Mascot companion dock">
-      <app-cat-mascot [docked]="true" [compact]="isMobileLayout()" />
-    </footer>
   </div>
 
   <app-project-detail-modal [project]="selectedProject()" (closed)="closeProject()" />

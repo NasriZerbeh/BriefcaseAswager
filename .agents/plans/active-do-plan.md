@@ -1,24 +1,25 @@
-# Refactor Plan — BriefcaseAswager "Editorial Retro-Engineering"
+# Upgrade Plan — BriefcaseAswager Visual, Typography, Global Cat Companion & Responsive Polish
 
-## Goals
-1. Replace the cramped 8-slide carousel (`BriefCaseComponent`) with a high-craft **Single-Page Editorial Flow (`/`)** while keeping `/projects` (and `/Dashboard` alias) as a dedicated filterable project catalog.
-2. Preserve signature identity: obsidian `#080405` / crimson `#ff5f6d` / cyan `#52e8ff` / emerald `#6ee7b7` / amber `#ffd166` palette, `Pixelify Sans` + `Plus Jakarta Sans` + `JetBrains Mono`, and `CatMascotComponent` (never overlapping text, buttons, or cards).
-3. Replace `Gojo-satoru.jfif` with a crisp retro-pixel SVG monogram avatar frame (`NZ`) ready for a real photo later.
-4. Centralize tokens, easing curves (`--ease-out-expo`), mobile-native rules (`100svh`, `44x44px`, `touch-action: manipulation`, `@media (hover: hover) and (pointer: fine)`), and `prefers-reduced-motion` support in `src/styles.css` and `src/index.html`.
-5. Remove unused obsolete dummy dashboard (`src/app/dashboard/`) and carousel clutter while keeping Cloudflare subpath config (`baseHref: "/portafolio-nasrizerbeh/"`).
+## Objectives
+1. **Typography Consistency (`Pixelify Sans` + Clean Technical Body, Zero System Fonts):**
+   - Load `Pixelify Sans` (400, 500, 600, 700), `Plus Jakarta Sans`, and `JetBrains Mono` in `src/index.html` and `@fontsource/pixelify-sans` weights in `src/styles.css`.
+   - Inherit `font-family` explicitly on `button, input, textarea, select, a`.
+   - Apply `--font-display` (`'Pixelify Sans'`) across `h1–h4`, navbar links, `.ui-btn`, `.ui-badge` (status/category/impact), section eyebrows, timeline dates, and stat counters; `--font-body` (`'Plus Jakarta Sans'`) for multi-line editorial copy; `--font-mono` (`'JetBrains Mono'`) for pipeline telemetry, code/stack tags, handles, and terminal labels.
 
-## Architecture & Components
-1. **Centralized Design System (`src/styles.css`, `src/index.html`):**
-   - Unified tokens for palette, typography, spacing, radii, shadows, `--ease-out-expo`, `--dur-fast/med/slow`, canonical `.ui-btn`, `.ui-badge`, `.ui-card`, and `@media (prefers-reduced-motion: reduce)`.
-2. **Bilingual Store & Clipboard Feedback (`src/app/core/`):**
-   - `PortfolioI18nService` (`es` | `en` via Angular Signals): Hero, interactive `.NET 8+` pipeline nodes, Experience timeline (`Serdimpre C.A.`, `Two Millions Dreams`), 4 real CV projects (`LEsys`, `Snap360`, `NeoCharge & Novasplay`, `NeoCharge Games`), 4-pillar Stack Bento, Education/Languages, and verified 1-click contacts (Email, Phone/WhatsApp `+58 424 596 7276`, LinkedIn, GitHub, Telegram `@Aswager`, TecnoGames).
-   - `CvModalService` for accessible print-ready CV modal.
-3. **Interactive Editorial Components (`src/app/shared/` & `src/app/brief-case/`):**
-   - `appReveal` (`RevealDirective`): GPU-only `IntersectionObserver` scroll reveal (`once: true`, `threshold: 0.12`) with instant fallback for SSR / `prefers-reduced-motion`.
-   - `SiteNavbarComponent`: Sticky minimal navbar (`NZ // .NET`, smooth section links, collapsible mobile drawer `<= 768px`, `ES | EN`, `CV`, `/projects`).
-   - `PipelineVisualizerComponent`: Interactive `.NET 8+` architecture pipeline (`Client -> Cloudflare -> .NET 8+ API -> Redis Cache (-60% ms) -> PostgreSQL / SignalR`) with GPU-animated data packets, clickable node telemetry, masked `DarkCity.gif` ambient backdrop inside the terminal frame only, and a dedicated top perch for `CatMascotComponent`.
-   - `ProjectDetailModalComponent`: Non-invasive modal/drawer showing full project architecture highlights, stack, role, and live/repo links without leaving `/`.
-   - `BriefCaseComponent`: Single-page editorial flow composing Hero, Experience Timeline, Featured 2x2 Projects Grid, 4-Pillar Stack Bento, Education/Languages & 1-Click Contact, and Footer companion dock.
-4. **Docs & Verification:**
-   - Update `docs/design-system.md`, `docs/design-system-showcase.html`, `docs/design-system.pdf` (headless Edge), and `README.md`.
-   - Update/add unit specs and run `npx tsc --noEmit`, `npm run build`, and `npx ng test --watch=false --browsers=ChromeHeadless`.
+2. **Free-Roaming Interactive Cat Companion (`CatCompanionService` + Global `CatMascotComponent` + `appCatTarget`):**
+   - Create `src/app/core/cat/cat-companion.service.ts` with Angular Signals (`isPaused`, `isReducedMotion`, `activeTargetId`, `visitedIds`, `targetCommand`, `actionPulse`).
+   - Mount `CatMascotComponent` globally in `AppComponent` (`position: fixed` layer using GPU `transform: translate3d(x, y, 0)` with `pointer-events: none` on wrapper and speech bubble, `pointer-events: auto` only on the pixel cat sprite).
+   - Restore `b9b5261` cat sprite & gravity/jumping/mouse-play/drag-drop physics, enhanced with target-seeking jumps/trots, viewport edge clamping, speech bubble auto-positioning, `prefers-reduced-motion` static-park support, and a navbar pause/sleep toggle (`🐾` / `Nya-Bot`).
+   - Create `src/app/shared/directives/cat-target.directive.ts` (`[appCatTarget]`) and wire Experience cards (`Serdimpre`, `TMD`), Project cards (`LEsys`, `Snap360`, `NeoCharge`, `TecnoGames`), Pipeline nodes, Stack pillars, CV button, and 1-Click Copy buttons so hovering/focusing/tapping sends bounding rect + contextual ES/EN quip and illuminates `.cat-visited`.
+
+3. **Retro-Cyber "Chispa" Without Losing Readability:**
+   - Serve `DarkCity.gif`, `Tokyo.gif`, `Room.gif` from `public/scenes/` (`scenes/*.gif`) so `<base href="/portafolio-nasrizerbeh/">` resolves cleanly in dev, SSR, and production.
+   - Add low-opacity masked atmospheric bands in Hero pipeline (`DarkCity.gif`), Experience header strip (`Tokyo.gif`), and Projects header strip (`Room.gif`) with dark high-contrast scrims.
+   - Add animated metric counters (`-60%`, `2+`, `4`, `2025`) via `appCountUp` directive, corner pixel-frame brackets on featured cards, subtle CRT scanline overlay (`opacity: 0.025`, `pointer-events: none`), blinking terminal cursor, and `@media (hover: hover)` interactions.
+
+4. **Responsive & Overflow Audit (`320px`, `360px`, `375px`, `768px`, `1024px`, `1280px`):**
+   - Fix `min-width: 0` across flex/grid children, remove awkward `text-overflow: ellipsis` on pipeline metrics, ensure navbar fits `320px` and `1024px` without crowding, and enforce `scrollWidth <= innerWidth`.
+
+5. **Docs & Verification:**
+   - Update `docs/design-system.md`, `docs/design-system-showcase.html`, and `docs/design-system.pdf`.
+   - Add/update Karma unit tests and verify `npx tsc --noEmit`, `npm run build` (0 warnings), and `npx ng test --watch=false --browsers=ChromeHeadless`.

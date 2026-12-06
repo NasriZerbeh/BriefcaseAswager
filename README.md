@@ -1,6 +1,6 @@
 # Nasri Zerbeh — Portfolio (`BriefcaseAswager`)
 
-Portafolio web **Editorial Retro-Engineering** de **Nasri Elias Zerbeh**, Fullstack `.NET 8+/9+` Developer (Backend-focused), construido con **Angular 19**, **Signals** y estética pixel-editorial (`Pixelify Sans` + `Plus Jakarta Sans` + `JetBrains Mono` + `CatMascotComponent`).
+Portafolio web **Editorial Retro-Engineering** de **Nasri Elias Zerbeh**, Fullstack `.NET 8+` Developer (Backend-focused), construido con **Angular 19**, **Signals** y estética pixel-editorial (`Pixelify Sans` + `Plus Jakarta Sans` + `JetBrains Mono` + `CatMascotComponent`).
 
 - **URL de producción planificada:** `https://www.tecnocats.com/portafolio-nasrizerbeh/`
 - **Idiomas:** Español (`ES`) e Inglés (`EN`) con selector en vivo basado en Angular Signals.

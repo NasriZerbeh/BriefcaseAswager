@@ -1,38 +1,79 @@
-<div
-  class="mascot"
-  [class.docked]="docked"
-  [class.compact]="compact"
-  [class.dragging]="isDraggingMascot"
-  [class.facing-right]="facingRight"
-  [class.pose-fall]="pose === 'fall'"
-  [style.left.px]="mascotX"
-  [style.top.px]="mascotY"
-  role="button"
-  tabindex="0"
-  aria-label="Nya-Bot pixel mascot"
-  (pointerdown)="onMascotPointerDown($event)"
-  (mouseenter)="onMascotMouseEnter()"
-  (keydown)="onMascotKeydown($event)"
->
+<div class="cat-layer no-print" aria-live="polite">
   <div
-    class="meow"
-    *ngIf="meowText"
-    [class.meow-inline]="docked"
-    [style.left.px]="meowOffsetX"
-    [style.bottom.px]="docked ? null : meowOffsetY"
+    #mascotEl
+    class="mascot"
+    [attr.data-pose]="pose"
+    [class.dragging]="isDraggingMascot"
+    [class.facing-right]="facingRight"
+    [class.is-paused]="catCompanion.isPaused()"
+    [class.is-perched]="isPerched"
+    [style.transform]="mascotTransform"
+    [style.--squash-y]="squashScaleY"
   >
-    {{ meowText }}
-  </div>
-  <div class="sprite" aria-hidden="true">
-    <ng-container *ngFor="let row of spriteRows">
+    <div class="cat-shadow" aria-hidden="true"></div>
+
+    @for (sparkle of sparkles; track sparkle.id) {
       <span
-        *ngFor="let pixel of row.split('')"
-        class="pixel"
-        [class.black]="pixel === 'K' || pixel === 'B'"
-        [class.gray]="pixel === 'G'"
-        [class.white]="pixel === 'W'"
-        [class.pink]="pixel === 'P'"
-      ></span>
-    </ng-container>
+        class="cat-sparkle"
+        [class.is-crimson]="sparkle.tone === 'crimson'"
+        aria-hidden="true"
+      >
+        {{ sparkle.glyph }}
+      </span>
+    }
+
+    @if (pose === 'sleep') {
+      <div class="cat-zzz" aria-hidden="true">
+        <span class="zzz-glyph zzz-1">Z</span>
+        <span class="zzz-glyph zzz-2">z</span>
+        <span class="zzz-glyph zzz-3">z</span>
+      </div>
+    }
+
+    @if (miniEmoteText && !meowText) {
+      <div
+        class="cat-emote"
+        [class.is-amber]="miniEmoteTone === 'amber'"
+        aria-hidden="true"
+      >
+        {{ miniEmoteText }}
+      </div>
+    }
+
+    @if (meowText) {
+      <div
+        class="meow"
+        [class.bubble-above]="bubbleAbove"
+        [class.bubble-below]="!bubbleAbove"
+        [class.align-left]="bubbleAlign === 'left'"
+        [class.align-right]="bubbleAlign === 'right'"
+        [style.animation-duration.ms]="meowDurationMs"
+      >
+        {{ meowText }}
+      </div>
+    }
+
+    <div
+      class="sprite"
+      role="button"
+      tabindex="0"
+      [attr.aria-label]="mascotAriaLabel"
+      (pointerdown)="onMascotPointerDown($event)"
+      (click)="onMascotClick($event)"
+      (mouseenter)="onMascotMouseEnter()"
+      (keydown)="onMascotKeydown($event)"
+    >
+      @for (row of spriteRows; track $index) {
+        @for (pixel of row.split(''); track $index) {
+          <span
+            class="pixel"
+            [class.black]="pixel === 'K' || pixel === 'B'"
+            [class.gray]="pixel === 'G'"
+            [class.white]="pixel === 'W'"
+            [class.pink]="pixel === 'P'"
+          ></span>
+        }
+      }
+    </div>
   </div>
 </div>

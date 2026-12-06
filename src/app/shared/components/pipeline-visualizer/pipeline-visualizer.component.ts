@@ -1,12 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PipelineNode, PortfolioI18nService } from '../../../core/i18n/portfolio-i18n.service';
-import { CatMascotComponent } from '../../../brief-case/cat-mascot/cat-mascot.component';
+import { CatTargetDirective } from '../../directives/cat-target.directive';
 
 @Component({
   selector: 'app-pipeline-visualizer',
   standalone: true,
-  imports: [CommonModule, CatMascotComponent],
+  imports: [CommonModule, CatTargetDirective],
   templateUrl: './pipeline-visualizer.component.html',
   styleUrl: './pipeline-visualizer.component.css'
 })
